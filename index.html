@@ -2981,6 +2981,7 @@ function renderAccountBody(){
   if(reg)head=`<div class="rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 p-4">
       <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">${t("acctSignedIn")}</div>
       <div class="font-black text-[15px] break-all">${escapeHtml(fbUser.email||"")}</div>
+      <div class="text-[11px] font-mono text-slate-400 break-all mt-1">UID: ${escapeHtml(fbUser.uid)}</div>
       <div id="acctStatus" class="text-[12px] font-bold text-emerald-700 dark:text-emerald-300 mt-1.5">${accountStatusText()}</div></div>`;
   else if(fbUser)head=`<div class="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 p-3.5 text-[12px] font-bold text-amber-800 dark:text-amber-300 leading-relaxed">${t("acctGuestNote")}</div>`;
   const authPart=reg?"":`<div class="mt-5 rounded-2xl border border-slate-200 dark:border-white/10 p-4">

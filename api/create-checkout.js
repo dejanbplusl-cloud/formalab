@@ -2,7 +2,7 @@
   FormaLab — Stripe Checkout za plan (6 ili 12 mjeseci).
   Vercel env varijable:
     STRIPE_SECRET_KEY  — sk_test_... (test) ili sk_live_... (pravi novac)
-    SITE_URL           — https://formalab2.vercel.app (bez kose crte na kraju)
+    SITE_URL           — https://formalab3.vercel.app (bez kose crte na kraju)
   Cijene su u eurima, u centima: 500 = 5,00 €, 800 = 8,00 €.
 */
 const PLANS = {
