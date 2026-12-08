@@ -1610,6 +1610,11 @@ tdPortion:["Porcije","Portionen","Servings"],
 tdIng:["Sastojci i gramaže","Zutaten und Mengen","Ingredients and amounts"]
 };
 Object.keys(UI10).forEach(k=>{TR[k]=[UI10[k][0],UI10[k][1]];TR_EN[k]=UI10[k][2];});
+/* =================== TEKSTOVI ZA PRIJAVU U ONBOARDINGU (bs / de / en) =================== */
+const UI11={
+authErrLinked:["Ovaj e-mail već ima račun sa drugim načinom prijave. Prijavi se e-mailom ili Google-om koji si ranije koristio/la.","Diese E-Mail hat bereits ein Konto mit einer anderen Anmeldemethode. Melde dich mit E-Mail oder dem zuvor genutzten Google-Konto an.","This email already has an account with another sign-in method. Sign in with email or the Google account you used before."]
+};
+Object.keys(UI11).forEach(k=>{TR[k]=[UI11[k][0],UI11[k][1]];TR_EN[k]=UI11[k][2];});
 let lang=localStorage.getItem("nb_lang")||"en";
 function t(k,v){let s=lang==="en"&&TR_EN[k]?TR_EN[k]:(TR[k]?TR[k][lang==="de"?1:0]:k);if(v)Object.keys(v).forEach(x=>{s=s.split("{"+x+"}").join(v[x]);});return s;}
 const loc=()=>lang==="de"?"de-DE":lang==="en"?"en-GB":"bs-BA";
@@ -2453,6 +2458,7 @@ function authError(e){
   if(c==="auth/invalid-email")return t("authErrBad");
   if(c==="auth/weak-password")return t("authErrPw");
   if(c==="auth/network-request-failed")return t("authErrNet");
+  if(c==="auth/account-exists-with-different-credential")return t("authErrLinked");
   if(c==="auth/operation-not-allowed")return t("authErrDisabled");
   if(c==="auth/unauthorized-domain")return t("authErrDomain");
   if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return "";
@@ -2461,7 +2467,8 @@ function authError(e){
 }
 function afterAuth(registered){
   closeModal("accountModal");
-  if(onboardOpen()&&obStep===3)renderOnboard();
+  if(fbAuth&&fbAuth.currentUser)fbUser=fbAuth.currentUser;
+  onboardAuthDone();
   refreshAccountUI();
   toast(registered?t("authDone"):t("authGuestDone"));
 }
@@ -2503,7 +2510,7 @@ async function onAuthChange(user){
   else syncState="local";
   refreshAccountUI();refreshAccess();refresh();
   refreshVoucherPanel();
-  if(onboardOpen()&&obStep===3)renderOnboard();
+  onboardAuthDone();
 }
 /* Podaci u oblaku: korisnik dokument (profil, namirnice, probni period, licenca) + dan po danu u users/{uid}/days */
 async function syncFromCloud(){
@@ -2522,6 +2529,7 @@ async function syncFromCloud(){
         const d=uSnap.data();
         cloud.profile=d.profile||null;
         cloud.mealPlan=d.mealPlan||null;
+        cloud.profileSet=d.profileSet===true;
         if(Array.isArray(d.customFoods))cloud.customFoods=d.customFoods;
         if(typeof d.showExtra==="boolean")cloud.showExtra=d.showExtra;
         cloud.trialStart=d.trialStart||null;
@@ -2541,7 +2549,12 @@ async function syncFromCloud(){
 /* Spajanje: prvi put na ovom uređaju spaja sve; kasnije poštuje lokalne nesinhronizovane izmjene */
 function mergeIntoLocal(cloud,firstSync){
   const pend=(key,json,base)=>!firstSync&&((lastPushed[key]??base)!==hashStr(json));
-  if(cloud.profile&&!pend("__profile",JSON.stringify(profile),H_PROFILE0)){profile={...DEFAULT_PROFILE,...cloud.profile};}
+  if(cloud.profile&&!pend("__profile",JSON.stringify(profile),H_PROFILE0)){
+    /* Profil iz oblaka je "pravi" samo ako je korisnik ranije završio unos (ili je vrijednost različita od standardne) */
+    const cloudIsDefault=hashStr(JSON.stringify({...DEFAULT_PROFILE,...cloud.profile}))===H_PROFILE0;
+    profile={...DEFAULT_PROFILE,...cloud.profile};
+    if(cloud.profileSet||!cloudIsDefault)profileFromCloud=true;
+  }
   localStorage.setItem(LS.profile,JSON.stringify(profile));
   const custPending=pend("__custom",JSON.stringify(customFoods),H_EMPTY);
   const cf=(firstSync||custPending)?[...customFoods,...(cloud.customFoods||[])]:(cloud.customFoods||[]);
@@ -2578,7 +2591,7 @@ async function pushAll(){
   if(!fbUser||!fbDb)return;
   const uRef=fbDb.collection("users").doc(fbUser.uid);
   const profJson=JSON.stringify(profile),custJson=JSON.stringify(customFoods);
-  await uRef.set({app:"FormaLab",v:2,email:fbUser.email||"",mealPlan:loadPlan()||null,profile:clean(profile),customFoods:clean(customFoods),showExtra:!!showExtra,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await uRef.set({app:"FormaLab",v:2,email:fbUser.email||"",mealPlan:loadPlan()||null,profileSet:!!localStorage.getItem(ONB_KEY),profile:clean(profile),customFoods:clean(customFoods),showExtra:!!showExtra,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   lastPushed["__profile"]=hashStr(profJson);
   lastPushed["__custom"]=hashStr(custJson);
   const dayKeys=new Set([...Object.keys(logs),...Object.keys(lastPushed).filter(k=>k.startsWith("d:")).map(k=>k.slice(2))]);
@@ -2617,15 +2630,36 @@ async function authSubmit(root){
 }
 async function authGoogle(root){
   if(!(await fbInit())){setMsg(root,t("authNotConfigured"));return;}
+  const linking=!!(fbAuth.currentUser&&fbAuth.currentUser.isAnonymous);
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:"select_account"});
+  setMsg(root,t("pwWorking"));
   try{
-    saveResume();
-    const provider=new firebase.auth.GoogleAuthProvider();
-    if(fbAuth.currentUser&&fbAuth.currentUser.isAnonymous)await fbAuth.currentUser.linkWithRedirect(provider);
-    else await fbAuth.signInWithRedirect(provider);
-  }catch(e){try{sessionStorage.removeItem(RESUME_KEY);}catch(_){}setMsg(root,authError(e));}
+    /* Prozor (popup) je pouzdaniji od preusmjeravanja na mobilnim pregledačima */
+    if(linking)await fbAuth.currentUser.linkWithPopup(provider);
+    else await fbAuth.signInWithPopup(provider);
+    afterAuth(true);
+  }catch(e){
+    const c=(e&&e.code)||"";
+    if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment"||c==="auth/web-storage-unsupported"){
+      /* Ako je prozor blokiran, koristi se preusmjeravanje. Stanje onboardinga se čuva u sessionStorage. */
+      try{
+        saveResume();
+        if(linking)await fbAuth.currentUser.linkWithRedirect(provider);
+        else await fbAuth.signInWithRedirect(provider);
+      }catch(e2){try{sessionStorage.removeItem(RESUME_KEY);}catch(_){}setMsg(root,authError(e2));}
+      return;
+    }
+    if(c==="auth/credential-already-in-use"&&e.credential){
+      try{await fbAuth.signInWithCredential(e.credential);afterAuth(true);}
+      catch(e2){setMsg(root,authError(e2));}
+      return;
+    }
+    setMsg(root,authError(e));
+  }
 }
 async function authGuest(root){
-  if(!FB_READY){closeModal("accountModal");if(onboardOpen()&&obStep===3)renderOnboard();toast(t("authGuestDone"));return;}
+  if(!FB_READY){closeModal("accountModal");onboardAuthDone();toast(t("authGuestDone"));return;}
   if(!(await fbInit())){setMsg(root,t("authNotConfigured"));return;}
   try{
     if(!fbAuth.currentUser)await fbAuth.signInAnonymously();
@@ -3088,7 +3122,7 @@ function readProfileFromInputs(){
 
 /* =================== PROBNI PERIOD + OTKLJUČAVANJE =================== */
 /* Firebase konfiguracija (javna, sigurnost je u pravilima baze). Zalijepi vrijednosti iz Firebase konzole. */
-const FB_CONFIG={apiKey:"AIzaSyAWWfuWLtgh_lrOlsmxhYves1grc5f8vlw",authDomain:"formalab-ee707.firebaseapp.com",projectId:"formalab-ee707",storageBucket:"formalab-ee707.firebasestorage.app",messagingSenderId:"177272989569",appId:"1:177272989569:web:f4b3675402100226b1aa80"};
+const FB_CONFIG={apiKey:"AIzaSyAWWfuWLtgh_lrOlsmxhYves1grc5f8vlw",authDomain:"formalab3.vercel.app",projectId:"formalab-ee707",storageBucket:"formalab-ee707.firebasestorage.app",messagingSenderId:"177272989569",appId:"1:177272989569:web:f4b3675402100226b1aa80"};
 const FB_READY=!String(FB_CONFIG.apiKey).startsWith("PASTE");
 const PAY={trialDays:10,api:"/api/"};
 const LICENSE_KEY="nb_license",CHECK_KEY="nb_license_checked";
@@ -3119,6 +3153,7 @@ function refreshAccess(){
 }
 function grantUnlock(token,exp){
   localStorage.setItem(UNLOCK_KEY,"1");
+  localStorage.setItem(ONB_KEY,"1");
   localStorage.setItem(LIC_EXP,String(exp||Date.now()+365*864e5));
   if(token)localStorage.setItem(LICENSE_KEY,token);
   localStorage.setItem(CHECK_KEY,String(Date.now()));
@@ -3213,6 +3248,7 @@ const STEP_VALUES=["0","100","200","300","400"],STEP_KEYS=["st0","st1","st2","st
 const SEL_CLS="border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
 const OFF_CLS="border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400";
 let pwOpen=false,obStep=0;
+let profileFromCloud=false,onbBusy=false;
 let obData={sex:"m",age:30,height:175,weight:75,activity:"1.55",steps:"0",goal:"maintenance",dt:"-500",st:"+250"};
 const money=(n)=>new Intl.NumberFormat(loc(),{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
 
@@ -3301,7 +3337,7 @@ function previewTarget(){
 }
 function renderOnboard(){
   const b=document.getElementById("obBody");
-  const dots=`<div class="flex gap-1.5 mb-5">${[0,1,2,3].map(i=>`<span class="h-1.5 rounded-full transition-all ${i<=obStep?"bg-emerald-500":"bg-slate-200 dark:bg-white/10"} ${i===obStep?"w-8":"w-4"}"></span>`).join("")}</div>`;
+  const dots=`<div class="flex gap-1.5 mb-5">${[0,1,2,3,4].map(i=>`<span class="h-1.5 rounded-full transition-all ${i<=obStep?"bg-emerald-500":"bg-slate-200 dark:bg-white/10"} ${i===obStep?"w-8":"w-4"}"></span>`).join("")}</div>`;
   const h2=(s)=>`<h2 class="font-black text-xl">${s}</h2>`;
   const p=(s)=>`<p class="text-[13px] text-slate-500 dark:text-slate-400 mt-1 mb-4 leading-relaxed">${s}</p>`;
   const nav=(label)=>`<div class="flex gap-2 mt-5">${obStep>0?`<button id="obBack" class="min-h-[52px] px-5 rounded-2xl border border-slate-200 dark:border-white/10 font-bold text-[13px] active:scale-95 transition">${t("obBack")}</button>`:""}<button id="obNext" class="flex-1 min-h-[52px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-[15px] shadow-lg shadow-emerald-500/25 active:scale-[.98] transition">${label}</button></div>`;
@@ -3343,21 +3379,33 @@ function renderOnboard(){
     b.querySelectorAll("[data-dt]").forEach(x=>x.onclick=()=>{obData.dt=x.dataset.dt;renderOnboard();});
     b.querySelectorAll("[data-st]").forEach(x=>x.onclick=()=>{obData.st=x.dataset.st;renderOnboard();});
   }
+  else if(obStep===3){
+    const backBtn=`<button id="obBack" type="button" class="min-h-[52px] px-5 rounded-2xl border border-slate-200 dark:border-white/10 font-bold text-[13px] active:scale-95 transition">${t("obBack")}</button>`;
+    if(fbUser){
+      b.innerHTML=`${dots}${h2(t("obAccountTitle"))}${p(t("obAccountSignedIn",{e:escapeHtml(fbUser.email||t("guestLabel"))}))}
+        <div class="flex gap-2 mt-5">${backBtn}<button id="obNext" type="button" class="flex-1 min-h-[52px] rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-[15px] shadow-lg shadow-emerald-500/25 active:scale-[.98] transition">${t("obNext")}</button></div>`;
+    }else{
+      b.innerHTML=`${dots}${h2(t("obAccountTitle"))}${p(t("authWhy"))}
+        <div id="obAuth" class="rounded-2xl border border-slate-200 dark:border-white/10 p-3.5"></div>
+        <div class="flex gap-2 mt-4">${backBtn}</div>`;
+      mountAuth(document.getElementById("obAuth"));
+    }
+  }
   else{
-    b.innerHTML=`${dots}${h2(t("obTrialTitle"))}${p(t("obTrialDesc"))}${accountStepHtml()}
+    b.innerHTML=`${dots}${h2(t("obTrialTitle"))}${p(t("obTrialDesc"))}
       <button id="obTrial" class="w-full min-h-[54px] rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-extrabold text-[15px] active:scale-[.98] transition">${t("obTrialBtn")}</button>
       <p class="text-[12px] font-extrabold uppercase tracking-wider text-slate-500 mt-5 mb-2">${t("obOrUnlock")}</p>
       <div id="obPlans" class="space-y-2"></div>
       <p id="obMsg" class="text-[12px] font-bold text-amber-600 dark:text-amber-300 mt-3 min-h-[18px]"></p>
       <div class="mt-3"><button id="obBack" class="min-h-[46px] px-5 rounded-2xl border border-slate-200 dark:border-white/10 font-bold text-[13px] active:scale-95 transition">${t("obBack")}</button></div>`;
-    renderPlans(document.getElementById("obPlans"),(pl)=>{saveOnboard();buyPlan(pl,"obMsg");});
-    mountAuth(document.getElementById("obAuth"));
+    renderPlans(document.getElementById("obPlans"),(pl)=>{finalizeProfile();buyPlan(pl,"obMsg");});
     document.getElementById("obTrial").onclick=finishOnboard;
   }
 
   const nx=document.getElementById("obNext");
   if(nx)nx.onclick=()=>{
     if(obStep===1){readBody();const err=validBody();if(err){toast(t(err),"err");return;}}
+    if(obStep===3){onboardAuthDone();return;}
     obStep++;renderOnboard();
   };
   const bk=document.getElementById("obBack");
@@ -3374,9 +3422,27 @@ function saveOnboard(){
   localStorage.setItem(ONB_KEY,"1");
   trialStartDate();
 }
-function finishOnboard(){saveOnboard();closeOnboard();renderProfileInputs();refresh();toast(t("obDone"));}
+/* Upisuje profil (osim ako nalog već ima profil u oblaku) i pokreće probni period */
+function finalizeProfile(){
+  if(profileFromCloud){localStorage.setItem(ONB_KEY,"1");trialStartDate();return;}
+  saveOnboard();
+}
+function finishOnboard(){finalizeProfile();closeOnboard();renderProfileInputs();refresh();toast(t("obDone"));}
+/* Poziva se nakon prijave ili registracije. Ako nalog već ima profil, preskače se unos. Inače ide na izbor plana. */
+async function onboardAuthDone(){
+  if(onbBusy||!onboardOpen()||obStep!==3)return;
+  if(FB_READY&&!fbUser&&!(fbAuth&&fbAuth.currentUser))return;
+  onbBusy=true;
+  try{
+    if(fbAuth&&fbAuth.currentUser)fbUser=fbAuth.currentUser;
+    if(fbUser)await syncFromCloud();
+    if(!onboardOpen()||obStep!==3)return;
+    if(profileFromCloud){finishOnboard();return;}
+    obStep=4;saveResume();renderOnboard();
+  }finally{onbBusy=false;}
+}
 function openOnboard(){
-  obStep=0;
+  obStep=0;profileFromCloud=false;
   document.getElementById("onboard").classList.remove("hidden");
   document.body.style.overflow="hidden";
   renderOnboard();
