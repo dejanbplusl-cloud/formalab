@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Profil korisnika: samo vlasnik
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Dnevnik po danima: samo vlasnik
+    match /users/{uid}/days/{day} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Licenca, probni period i interni brojači pišu se ISKLJUČIVO sa servera.
+    // Korisnik ih može samo čitati.
+    match /users/{uid}/private/{doc} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Globalna baza namirnica: svi mogu čitati, pišu samo serverske funkcije.
+    match /globalFoods/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Zahtjevi za bazu (foodRequests) i gutschein kodovi (vouchers) nemaju pravila,
+    // pa klijenti nemaju pristup. Čita i piše ih samo server.
+  }
+}
