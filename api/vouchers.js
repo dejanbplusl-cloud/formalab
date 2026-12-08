@@ -13,6 +13,9 @@ const DAY = 864e5;
 const LIFETIME = 4102444800000; // 2100-01-01
 const DAYS = { "6m": 183, "1y": 365 };
 const PLAN_OK = ["6m", "1y", "lifetime"];
+/* Paket koji se prikazuje je najviši kupljeni (lifetime > 1y > 6m) */
+const RANK = { "6m": 1, "1y": 2, lifetime: 3 };
+const higherPlan = (a, b) => ((RANK[b] || 0) > (RANK[a] || 0) ? b : (a || ""));
 const ALPHA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // bez 0, O, 1, I, L
 
 function send(res, status, body) {
@@ -98,11 +101,11 @@ module.exports = async (req, res) => {
           {
             update: {
               name: G.docName(`users/${user.uid}/private/license`),
-              fields: G.toFields({ ...cur.fields, exp, source: "voucher", updatedAt: now }),
+              fields: G.toFields({ ...cur.fields, exp, plan: higherPlan(cur.fields.plan, plan), source: "voucher", updatedAt: now }),
             },
           },
         ]);
-        return send(res, 200, { ok: true, exp, lifetime: exp >= LIFETIME });
+        return send(res, 200, { ok: true, exp, plan: higherPlan(cur.fields.plan, plan), lifetime: exp >= LIFETIME });
       }
 
       case "create": {
@@ -179,7 +182,7 @@ module.exports = async (req, res) => {
         if (!validUid(body.uid) || !PLAN_OK.includes(body.plan)) return bad();
         const cur = await currentLicense(body.uid);
         const exp = addAccess(cur.exp, body.plan);
-        await writeLicense(body.uid, cur, { exp, source: "admin" });
+        await writeLicense(body.uid, cur, { exp, plan: higherPlan(cur.fields.plan, body.plan), source: "admin" });
         return send(res, 200, { ok: true, exp });
       }
 
@@ -187,7 +190,7 @@ module.exports = async (req, res) => {
         if (!isAdmin) return deny();
         if (!validUid(body.uid)) return bad();
         const cur = await currentLicense(body.uid);
-        await writeLicense(body.uid, cur, { exp: 0, source: "admin-revoked" });
+        await writeLicense(body.uid, cur, { exp: 0, plan: "", source: "admin-revoked" });
         return send(res, 200, { ok: true });
       }
 

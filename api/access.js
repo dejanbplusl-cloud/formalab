@@ -57,7 +57,8 @@ module.exports = async (req, res) => {
       const lic = await G.getDoc(`users/${user.uid}/private/license`);
       const trialStart = trial ? (Date.parse(trial.fields.start) || Date.now()) : Date.now();
       const paidUntil = lic ? Number(lic.fields.exp) || 0 : 0;
-      return send(res, 200, { ok: true, trialStart, trialEnd: trialStart + TRIAL_DAYS * DAY, paidUntil });
+      const paidPlan = lic ? String(lic.fields.plan || "") : "";
+      return send(res, 200, { ok: true, trialStart, trialEnd: trialStart + TRIAL_DAYS * DAY, paidUntil, paidPlan });
     }
 
     if (body.action === "purge") {

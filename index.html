@@ -59,6 +59,8 @@
   details>summary::-webkit-details-marker{display:none}
   /* Zaključano (probni period istekao, nema licence): vidi se samo ekran za plaćanje */
   body.locked>header,body.locked>main,body.locked>nav,body.locked>#devPanel{display:none !important}
+  /* Sprache, Hell/Dunkel, Export und Teilen liegen jetzt in den Einstellungen (bleiben im Code für die Logik) */
+  #themeBtn,#exportBtn,#shareBtn,[data-i18n-title="langTitle"]{display:none !important}
 </style>
 </head>
 <body class="bg-[#f2f4f7] dark:bg-[#080d15] text-slate-800 dark:text-slate-100 min-h-screen">
@@ -66,6 +68,9 @@
 <!-- HEADER -->
 <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#080d15]/90 backdrop-blur-xl">
   <div class="max-w-7xl mx-auto px-3 sm:px-4 pt-3 pb-2 flex flex-wrap items-center gap-2 sm:gap-3">
+    <button id="menuBtn" type="button" aria-label="Menu" class="min-w-[44px] w-11 h-11 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center active:scale-95 transition">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
     <div class="flex items-center gap-2.5 mr-auto">
       <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3A9 9 0 1 1 3 12"/><path d="M9 16V8h6"/><path d="M9 12h4.5"/></svg>
@@ -191,13 +196,25 @@
   </section>
 
   <!-- PLAN ZA DANAS: dugme -->
+  <button id="openHub" type="button" class="w-full text-left rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111927] p-4 shadow-sm flex items-center gap-3 active:scale-[.99] transition mb-4">
+    <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shrink-0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg></span>
+    <span class="min-w-0 flex-1"><span data-i18n="hubOpen" class="block font-black text-[15px]">All categories</span><span data-i18n="hubSub" class="block text-[12px] text-slate-500 dark:text-slate-400">Program, plans, recipes, database, data and profile</span></span>
+    <span class="text-slate-400 font-black text-xl">›</span>
+  </button>
   <button id="openToday" type="button" class="w-full min-h-[60px] rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-[15px] shadow-lg shadow-emerald-500/25 px-5 flex items-center justify-center gap-2.5 active:scale-[.99] transition">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg>
     <span data-i18n="tdBtn">Create my plan for today</span>
   </button>
 
+  <!-- PROGRAM I PAKET: kartica na početnoj -->
+  <button id="openProgram" type="button" class="w-full text-left rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111927] p-4 shadow-sm flex items-center gap-3 active:scale-[.99] transition">
+    <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 text-white font-black text-[14px] flex items-center justify-center shrink-0">P</span>
+    <span class="min-w-0 flex-1"><span data-i18n="pfOverview" class="block font-black text-[15px]">My program</span><span id="programSub" class="block text-[12px] text-slate-500 dark:text-slate-400 truncate">—</span></span>
+    <span class="text-slate-400 font-black text-xl">›</span>
+  </button>
+
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 items-start">
-    <div class="lg:col-span-2 space-y-4 sm:space-y-6">
+    <div class="lg:col-span-3 space-y-4 sm:space-y-6">
 
       <!-- QUICK ENTRY -->
       <section id="unos" class="scroll-mt-32 bg-white dark:bg-[#111927] rounded-3xl border border-slate-200 dark:border-white/10 p-4 sm:p-6 shadow-sm">
@@ -335,7 +352,7 @@
 
     <div class="space-y-4 sm:space-y-6">
       <!-- PROFILE -->
-      <section id="profil" class="scroll-mt-32 bg-white dark:bg-[#111927] rounded-3xl border border-slate-200 dark:border-white/10 p-4 sm:p-6 shadow-sm">
+      <template id="profilTpl"><section id="profil" class="scroll-mt-32 bg-white dark:bg-[#111927] rounded-3xl border border-slate-200 dark:border-white/10 p-4 sm:p-6 shadow-sm">
         <div class="flex items-center gap-2 mb-1">
           <span data-i18n="profileTag" class="text-[11px] font-extrabold uppercase tracking-widest bg-sky-500 text-white px-2.5 py-1 rounded-full">Profil</span>
           <h2 data-i18n="profileTitle" class="font-black text-[17px] sm:text-lg tracking-tight">Profil i ciljevi</h2>
@@ -448,6 +465,7 @@
         </div>
       </section>
 
+      </template>
       <!-- PODACI I HISTORIJA: prozor -->
       <div id="dataModal" class="modal-root hidden"><div class="modal-panel wide">
         <div class="flex items-center gap-2 mb-3"><h3 data-i18n="dataModalTitle" class="font-black text-lg mr-auto">Data & history</h3><button class="modal-x" data-close="dataModal">✕</button></div>
@@ -590,6 +608,58 @@
   <div id="rcDetailBody"></div>
 </div></div>
 
+<!-- SEITENLEISTE (MENÜ) -->
+<div id="sideMenu" class="hidden fixed inset-0 z-[88]">
+  <div id="sideBackdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
+  <aside class="absolute left-0 top-0 h-full w-[84%] max-w-[320px] bg-white dark:bg-[#0b1120] shadow-2xl border-r border-slate-200 dark:border-white/10 overflow-y-auto p-4 pb-10">
+    <div class="flex items-center gap-2.5 mb-4">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3A9 9 0 1 1 3 12"/><path d="M9 16V8h6"/><path d="M9 12h4.5"/></svg>
+      </div>
+      <div class="font-black text-[17px] mr-auto">Forma<span class="text-emerald-500">Lab</span></div>
+      <button id="menuClose" type="button" class="min-w-[40px] min-h-[40px] rounded-xl bg-slate-100 dark:bg-white/5 font-bold">✕</button>
+    </div>
+    <nav id="sideLinks" class="space-y-1.5"></nav>
+  </aside>
+</div>
+
+<!-- SVE KATEGORIJE: prozor -->
+<div id="hubModal" class="modal-root hidden"><div class="modal-panel wide">
+  <div class="flex items-center gap-2 mb-3"><h3 data-i18n="hubTitle" class="font-black text-lg mr-auto">All categories</h3><button class="modal-x" data-close="hubModal">✕</button></div>
+  <div id="hubGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <!-- Profil i ciljevi se otvara preko karte „Profil i ciljevi“ (openProgram) -->
+
+    <button id="openSettings" type="button" data-hub class="w-full text-left rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111927] p-4 shadow-sm flex items-center gap-3 active:scale-[.99] transition">
+      <span class="w-11 h-11 rounded-2xl bg-slate-500 text-white flex items-center justify-center shrink-0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>
+      <span class="min-w-0 flex-1"><span data-i18n="setTitle" class="block font-black text-[15px]">Settings</span><span data-i18n="hubSettingsSub" class="block text-[12px] text-slate-500 dark:text-slate-400">Language, appearance, default meal and database</span></span>
+      <span class="text-slate-400 font-black text-xl">›</span>
+    </button>
+    <button id="hubAccount" type="button" data-hub class="w-full text-left rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111927] p-4 shadow-sm flex items-center gap-3 active:scale-[.99] transition">
+      <span class="w-11 h-11 rounded-2xl bg-slate-700 text-white font-black text-[15px] flex items-center justify-center shrink-0">K</span>
+      <span class="min-w-0 flex-1"><span data-i18n="menuAccount" class="block font-black text-[15px]">Account & profile</span><span data-i18n="hubAccountSub" class="block text-[12px] text-slate-500 dark:text-slate-400">Sign-in, registration and sign-out</span></span>
+      <span class="text-slate-400 font-black text-xl">›</span>
+    </button>
+  </div>
+</div></div>
+
+<!-- PROFIL I CILJEVI: prozor -->
+<div id="profileModal" class="hidden">
+  <div class="flex items-center gap-2 mb-3"><h3 data-i18n="navProfile" class="font-black text-lg mr-auto">Profile & goals</h3><button class="modal-x" data-close="profileModal">✕</button></div>
+  <div id="profileBody"></div>
+</div></div>
+
+<!-- MOJ PROGRAM: prozor -->
+<div id="programModal" class="modal-root hidden"><div class="modal-panel wide">
+  <div class="flex items-center gap-2 mb-3"><h3 data-i18n="pfOverview" class="font-black text-lg mr-auto">My program</h3><button class="modal-x" data-close="programModal">✕</button></div>
+  <div id="programBody"><div id="programOverview"></div><div id="profileSlot" class="mt-5"></div></div>
+</div></div>
+
+<!-- EINSTELLUNGEN: prozor -->
+<div id="settingsModal" class="modal-root hidden"><div class="modal-panel">
+  <div class="flex items-center gap-2 mb-3"><h3 data-i18n="setTitle" class="font-black text-lg mr-auto">Settings</h3><button class="modal-x" data-close="settingsModal">✕</button></div>
+  <div id="settingsBody"></div>
+</div></div>
+
 <!-- PLAN ZA DANAS: prozor -->
 <div id="todayModal" class="modal-root hidden"><div class="modal-panel wide">
   <div class="flex items-center gap-2 mb-3"><h3 data-i18n="tdTitle" class="font-black text-lg mr-auto">Plan for today</h3><button class="modal-x" data-close="todayModal">✕</button></div>
@@ -620,6 +690,7 @@
 <div id="accountModal" class="modal-root hidden"><div class="modal-panel wide">
   <div class="flex items-center gap-2 mb-4"><h3 data-i18n="pfTitle" class="font-black text-lg mr-auto">My profile</h3><button class="modal-x" data-close="accountModal">✕</button></div>
   <div id="acctBody"></div>
+  <div id="profSettings" class="mt-6"></div>
 </div></div>
 
 <!-- CUSTOM FOOD MODAL -->
@@ -1615,6 +1686,61 @@ const UI11={
 authErrLinked:["Ovaj e-mail već ima račun sa drugim načinom prijave. Prijavi se e-mailom ili Google-om koji si ranije koristio/la.","Diese E-Mail hat bereits ein Konto mit einer anderen Anmeldemethode. Melde dich mit E-Mail oder dem zuvor genutzten Google-Konto an.","This email already has an account with another sign-in method. Sign in with email or the Google account you used before."]
 };
 Object.keys(UI11).forEach(k=>{TR[k]=[UI11[k][0],UI11[k][1]];TR_EN[k]=UI11[k][2];});
+/* =================== TEKSTOVI ZA PREGLED PROFILA (bs / de / en) =================== */
+const UI12={
+pfOverview:["Moj program","Mein Programm","My program"],
+pfPackage:["Paket","Paket","Package"],
+pfTarget:["Dnevna meta","Tagesziel","Daily target"],
+pfMacros:["Makroi","Makros","Macros"],
+pfBody:["Podaci","Daten","Details"],
+pfChangeGoal:["Promijeni cilj","Ziel ändern","Change goal"]
+};
+Object.keys(UI12).forEach(k=>{TR[k]=[UI12[k][0],UI12[k][1]];TR_EN[k]=UI12[k][2];});
+/* =================== TEKSTOVI ZA MENI (bs / de / en) =================== */
+const UI13={
+menuTitle:["Meni","Menü","Menu"],
+menuHome:["Početna","Startseite","Home"],
+menuProgram:["Moj program","Mein Programm","My program"],
+menuToday:["Plan za danas","Plan für heute","Plan for today"],
+menuPlan:["Plan ishrane (7 dana)","Ernährungsplan (7 Tage)","Meal plan (7 days)"],
+menuRecipes:["Recepti","Rezepte","Recipes"],
+menuDb:["Baza hrane","Lebensmittel-Datenbank","Food database"],
+menuData:["Podaci i historija","Daten & Verlauf","Data & history"],
+menuGuide:["Vodič","Anleitung","Guide"],
+menuAccount:["Račun i profil","Konto & Profil","Account & profile"]
+};
+Object.keys(UI13).forEach(k=>{TR[k]=[UI13[k][0],UI13[k][1]];TR_EN[k]=UI13[k][2];});
+/* =================== TEKSTOVI ZA SVE KATEGORIJE (bs / de / en) =================== */
+const UI14={
+hubTitle:["Sve kategorije","Alle Kategorien","All categories"],
+hubOpen:["Sve kategorije","Alle Kategorien","All categories"],
+menuHub:["Sve kategorije","Alle Kategorien","All categories"],
+hubSub:["Program, planovi, recepti, baza, podaci i profil","Programm, Pläne, Rezepte, Datenbank, Daten und Profil","Program, plans, recipes, database, data and profile"],
+hubProfileSub:["Podaci o tijelu, cilj i kalorijska meta","Körperdaten, Ziel und Kalorienmeta","Body data, goal and calorie target"],
+hubAccountSub:["Prijava, registracija i odjava","Anmeldung, Registrierung und Abmeldung","Sign-in, registration and sign-out"]
+};
+Object.keys(UI14).forEach(k=>{TR[k]=[UI14[k][0],UI14[k][1]];TR_EN[k]=UI14[k][2];});
+/* =================== TEKSTOVI ZA POSTAVKE I PROFIL (bs / de / en) =================== */
+const UI15={
+setTitle:["Postavke","Einstellungen","Settings"],
+hubSettingsSub:["Jezik, izgled, zadani obrok i baza","Sprache, Erscheinungsbild, Standardmahlzeit und Datenbank","Language, appearance, default meal and database"],
+setLang:["Jezik","Sprache","Language"],
+setTheme:["Izgled","Erscheinungsbild","Appearance"],
+setLight:["Svijetao","Hell","Light"],
+setDark:["Taman","Dunkel","Dark"],
+setSystem:["Kao uređaj","Wie Gerät","System"],
+setMeal:["Zadani obrok","Standardmahlzeit","Default meal"],
+setMealHint:["Koristi se kad dodaješ hranu bez izbora obroka.","Wird verwendet, wenn du Essen ohne Mahlzeitauswahl hinzufügst.","Used when you add food without choosing a meal."],
+setExtra:["Proširena baza namirnica","Erweiterte Lebensmittel-Datenbank","Extended food database"],
+setExtraHint:["Prikaži sve namirnice u listi baze.","Alle Lebensmittel in der Datenbankliste anzeigen.","Show all foods in the database list."],
+setMore:["Ostalo","Weiteres","More"],
+setPrivacy:["Politika privatnosti","Datenschutzerklärung","Privacy policy"],
+setVersion:["Verzija","Version","Version"],
+menuSettings:["Postavke","Einstellungen","Settings"],
+pfOverview:["Profil i ciljevi","Profil & Ziele","Profile & goals"],
+menuProgram:["Profil i ciljevi","Profil & Ziele","Profile & goals"]
+};
+Object.keys(UI15).forEach(k=>{TR[k]=[UI15[k][0],UI15[k][1]];TR_EN[k]=UI15[k][2];});
 let lang=localStorage.getItem("nb_lang")||"en";
 function t(k,v){let s=lang==="en"&&TR_EN[k]?TR_EN[k]:(TR[k]?TR[k][lang==="de"?1:0]:k);if(v)Object.keys(v).forEach(x=>{s=s.split("{"+x+"}").join(v[x]);});return s;}
 const loc=()=>lang==="de"?"de-DE":lang==="en"?"en-GB":"bs-BA";
@@ -2535,7 +2661,7 @@ async function syncFromCloud(){
         cloud.trialStart=d.trialStart||null;
       }
       dSnap.forEach(doc=>{const items=doc.data().items||[];if(items.length)cloud.logs[doc.id]=items;});
-      if(lSnap.exists){cloud.license={exp:Number(lSnap.data().exp)||0};}
+      if(lSnap.exists){cloud.license={exp:Number(lSnap.data().exp)||0,plan:lSnap.data().plan||""};}
       mergeIntoLocal(cloud,firstSync);
       await checkAccessServer();
       await pushAll();
@@ -2583,6 +2709,7 @@ function mergeIntoLocal(cloud,firstSync){
   if(cloud.license){
     const ce=cloud.license.exp||0;
     localStorage.setItem(LIC_EXP,String(ce));
+    if(cloud.license.plan)localStorage.setItem(LIC_PLAN,normPlan(cloud.license.plan));
     if(ce>Date.now())localStorage.setItem(UNLOCK_KEY,"1");
     else localStorage.removeItem(UNLOCK_KEY);
   }
@@ -2839,18 +2966,52 @@ async function refreshVoucherPanel(){
 function accessInfo(){
   if(isUnlocked()){
     const exp=+localStorage.getItem(LIC_EXP)||0;
-    return exp>=LIFETIME_MS?{kind:"life"}:{kind:"paid",exp};
+    return exp>=LIFETIME_MS?{kind:"life"}:{kind:"paid",exp,plan:localStorage.getItem(LIC_PLAN)||""};
   }
   const left=trialDaysLeft();
   return left>0?{kind:"trial",left}:{kind:"none"};
 }
-function accessSig(){const a=accessInfo();return [currentMode(),isAdminUser,a.kind,a.exp||"",a.left||""].join("|");}
+function accessSig(){const a=accessInfo();return [currentMode(),isAdminUser,a.kind,a.exp||"",a.left||"",a.plan||""].join("|");}
+/* Tekst za paket: "6 mjeseci · Pun pristup do …", "1 godina · …", "Vječni pristup" */
+function planText(a){
+  if(a.kind==="life")return t("vPlanLife");
+  if(a.kind==="paid"){
+    const key=PLAN_LBL[normPlan(a.plan)];
+    const d=new Date(a.exp).toLocaleDateString(loc());
+    return (key?t(key)+" · ":"")+t("pfStUntil",{d});
+  }
+  if(a.kind==="trial")return t("pfStTrial",{n:a.left});
+  return t("pfStTrialEnded");
+}
+/* Übersicht im Profil: Paket, Ziel, Kalorienmeta, Körperdaten */
+function overviewCardHtml(){
+  const a=accessInfo();
+  const planName=planText(a);
+  const target=Math.round(activeTarget());
+  const goalTxt=profile.goal==="deficit"?t("goalDefName",{x:deficitVal()}):profile.goal==="surplus"?t("goalSurName",{x:surplusVal()}):t("goalMaintName");
+  const m=macroTargets();
+  const row=(k,v)=>`<div class="flex justify-between gap-3 py-2 border-b border-slate-100 dark:border-white/5 last:border-0 text-[13px]"><span class="text-slate-500 dark:text-slate-400 font-semibold">${k}</span><span class="font-extrabold text-right">${v}</span></div>`;
+  const goalBtn=(v,label)=>`<button type="button" data-pgoal="${v}" class="min-h-[44px] rounded-xl border-2 text-[12px] font-extrabold transition active:scale-95 ${profile.goal===v?SEL_CLS:OFF_CLS}">${label}</button>`;
+  return `<div class="rounded-2xl border border-slate-200 dark:border-white/10 p-4">
+    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">${t("pfOverview")}</div>
+    <div class="mt-2">
+      ${row(t("pfPackage"),planName)}
+      ${row(t("goal"),goalTxt)}
+      ${row(t("pfTarget"),target?fmt(target)+" kcal":"—")}
+      ${row(t("pfMacros"),`P ${m.prot} g · UH ${m.carb} g · M ${m.fat} g`)}
+      ${row(t("pfBody"),`${profile.sex==="m"?t("male"):t("female")} · ${profile.age} ${t("years")} · ${profile.height} cm · ${profile.weight} kg`)}
+    </div>
+    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mt-3 mb-1.5">${t("pfChangeGoal")}</div>
+    <div class="grid grid-cols-3 gap-2">${goalBtn("deficit",t("gDef"))}${goalBtn("maintenance",t("gMaint"))}${goalBtn("surplus",t("gSur"))}</div>
+
+  </div>`;
+}
 function accessCardHtml(){
   const a=accessInfo();
   const ok="border-emerald-200 dark:border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300";
   let txt,cls;
-  if(a.kind==="life"){txt=t("pfStLife");cls=ok;}
-  else if(a.kind==="paid"){txt=t("pfStUntil",{d:new Date(a.exp).toLocaleDateString(loc())});cls=ok;}
+  if(a.kind==="life"){txt=planText(a);cls=ok;}
+  else if(a.kind==="paid"){txt=planText(a);cls=ok;}
   else if(a.kind==="trial"){txt=t("pfStTrial",{n:a.left});cls="border-amber-200 dark:border-amber-500/20 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300";}
   else{txt=t("pfStTrialEnded");cls="border-rose-200 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 text-rose-800 dark:text-rose-300";}
   return `<div class="rounded-2xl border p-4 ${cls}"><div class="text-[11px] font-extrabold uppercase tracking-wider opacity-80">${t("pfAccess")}</div><div class="font-black text-[15px] mt-1">${txt}</div></div>`;
@@ -2863,7 +3024,7 @@ async function redeemVoucher(codeId="pfCode",msgId="pfMsg"){
   try{
     const r=await vouchApi({action:"redeem",code});
     if(r.ok&&r.json.ok){
-      grantUnlock(null,r.json.exp);
+      grantUnlock(null,r.json.exp,r.json.plan);
       toast(r.json.lifetime?t("vOkLife"):t("vOk",{d:new Date(r.json.exp).toLocaleDateString(loc())}));
       renderAccountBody();
       return;
@@ -3030,6 +3191,8 @@ function renderAccountBody(){
   body.innerHTML=`
     ${head}
     <div class="mt-4">${accessCardHtml()}</div>
+    
+    ${authPart}
     <div class="mt-5">
       <div class="text-[12px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">${t("pfPlans")}</div>
       <div id="pfPlans" class="space-y-2"></div>
@@ -3044,9 +3207,14 @@ function renderAccountBody(){
       <p id="pfMsg" class="text-[12px] font-bold text-slate-600 dark:text-slate-300 mt-2 min-h-[18px]"></p>
     </div>
     <div id="pfAdmin" class="hidden mt-5"></div>
-    ${authPart}
     ${actions}`;
   renderPlans(document.getElementById("pfPlans"),(p)=>buyPlan(p,"pfPlanMsg"));
+  body.querySelectorAll("[data-pgoal]").forEach(b=>b.onclick=()=>{
+    profile.goal=b.dataset.pgoal;saveProfile();
+    renderTargets();renderDashboard();renderHistory();renderAccountBody();
+    toast(t("tGoalSet",{g:b.dataset.pgoal==="deficit"?t("gDef"):b.dataset.pgoal==="surplus"?t("gSur"):t("gMaint")}));
+  });
+
   document.getElementById("pfRedeem").onclick=()=>redeemVoucher();
   if(!reg)mountAuth(document.getElementById("acctAuth"));
   if(reg){
@@ -3057,6 +3225,10 @@ function renderAccountBody(){
   renderAdminArea();
 }
 function setupAccount(){
+  /* Abschnitt „Profil i ciljevi“ wandert von der Startseite in „Moj profil“ (IDs bleiben gleich, Logik unverändert) */
+  const pb=document.getElementById("profileSlot"),pf=document.getElementById("profil");
+  if(pb&&pf)pb.appendChild(pf);
+  document.querySelectorAll('a[href="#profil"]').forEach(a=>a.onclick=(e)=>{e.preventDefault();openProgramModal();});
   try{lastPushed=JSON.parse(localStorage.getItem(PUSHED_KEY)||"{}");}catch(e){lastPushed={};}
   if(FB_READY){fbInit().then(ok=>{if(!ok)resolveAuthReady();});}else resolveAuthReady();
   document.getElementById("accountBtn").onclick=openAccount;
@@ -3106,7 +3278,60 @@ async function checkPersist(){
 }
 
 /* =================== REFRESH / INIT =================== */
-function refresh(){renderDate();renderTargets();renderDashboard();renderLog();renderHistory();updateSaveLine();refreshAccess();}
+/* Seitenleiste: jeder Punkt klickt die vorhandene Kachel, damit die Logik unverändert bleibt */
+const MENU_ITEMS=[
+  ["menuHome",null,"home"],
+  ["menuHub",null,"hub"],
+  ["menuProgram","openProgram","program"],
+  ["menuToday","openToday","today"],
+  ["menuPlan","openPlan","plan"],
+  ["menuRecipes","openRecipes","recipes"],
+  ["menuDb","openDb","db"],
+  ["menuData","openData","data"],
+  ["menuGuide","openGuide","guide"],
+  ["menuSettings",null,"settings"],
+  ["menuAccount",null,"account"]
+];
+function openSideMenu(){
+  const sm=document.getElementById("sideMenu");if(!sm)return;
+  const ic={settings:"M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",hub:"M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5",home:"M3 12l9-9 9 9M9 21V12h6v9",program:"M4 19V5M4 19h16M8 15l3-4 3 2 4-6",today:"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1",plan:"M4 5h16M4 12h16M4 19h10",recipes:"M6 3h12v18l-6-4-6 4z",db:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",data:"M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3zM4 6c0 1.7 3.6 3 8 3s8-1.3 8-3",guide:"M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z",account:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6"};
+  document.getElementById("sideLinks").innerHTML=MENU_ITEMS.map(([key,target,icon])=>
+    `<button type="button" data-menu="${target||""}" data-mk="${icon}" class="w-full min-h-[52px] rounded-2xl px-3.5 flex items-center gap-3 text-left font-bold text-[14px] bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 active:scale-[.98] transition">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-emerald-600 dark:text-emerald-400"><path d="${ic[icon]}"/></svg>
+      <span class="flex-1">${t(key)}</span><span class="text-slate-400">›</span></button>`).join("");
+  sm.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.menu;
+    closeSideMenu();
+    if(!id){
+      if(b.dataset.mk==="home")window.scrollTo({top:0,behavior:"smooth"});
+      if(b.dataset.mk==="account")openAccount();
+      if(b.dataset.mk==="hub")openHub();
+      if(b.dataset.mk==="settings")openSettings();
+      return;
+    }
+    setTimeout(()=>{const el=document.getElementById(id);if(el)el.click();},120);
+  });
+  sm.classList.remove("hidden");
+  document.body.style.overflow="hidden";
+}
+function closeSideMenu(){
+  const sm=document.getElementById("sideMenu");if(sm)sm.classList.add("hidden");
+  syncBodyLock();
+}
+function setupMenu(){
+  document.getElementById("menuBtn").onclick=openSideMenu;
+  document.getElementById("menuClose").onclick=closeSideMenu;
+  document.getElementById("sideBackdrop").onclick=closeSideMenu;
+}
+
+function updateProgramSub(){
+  const el=document.getElementById("programSub");if(!el)return;
+  const g=profile.goal==="deficit"?t("gDef"):profile.goal==="surplus"?t("gSur"):t("gMaint");
+  const a=accessInfo();
+  const p=planText(a);
+  el.textContent=`${g} · ${Math.round(activeTarget())} kcal · ${p}`;
+}
+function refresh(){renderDate();renderTargets();renderDashboard();renderLog();renderHistory();updateSaveLine();refreshAccess();updateProgramSub();}
 function readProfileFromInputs(){
   profile.age=Math.max(10,Math.min(100,parseInt(document.getElementById("age").value)||0));
   profile.height=Math.max(120,Math.min(230,parseFloat(document.getElementById("height").value)||0));
@@ -3151,7 +3376,8 @@ function refreshAccess(){
   tb.textContent=left>0?t("trialLeft",{n:left}):t("trialOver");
   renderPlans(document.getElementById("pwPlans"),(p)=>buyPlan(p,"pwMsg"));
 }
-function grantUnlock(token,exp){
+function grantUnlock(token,exp,plan){
+  if(plan)localStorage.setItem(LIC_PLAN,normPlan(plan));
   localStorage.setItem(UNLOCK_KEY,"1");
   localStorage.setItem(ONB_KEY,"1");
   localStorage.setItem(LIC_EXP,String(exp||Date.now()+365*864e5));
@@ -3169,7 +3395,7 @@ async function buyPlan(plan,msgId){
   const msg=document.getElementById(msgId||"pwMsg");
   if(msg)msg.textContent=t("pwWorking");
   if(IS_LOCAL){
-    grantUnlock(null,Date.now()+PLANS[plan].days*864e5);
+    grantUnlock(null,Date.now()+PLANS[plan].days*864e5,plan);
     if(msg)msg.textContent="";
     toast("TEST: unlocked on localhost");
     return;
@@ -3454,6 +3680,8 @@ function closeOnboard(){
 
 /* =================== PRISTUP: PROBNI PERIOD I LICENCA NA SERVERU =================== */
 const SRV_KEY="nb_srv_check";
+const LIC_PLAN="nb_lic_plan";
+function normPlan(p){return p==="12m"?"1y":p;}
 async function accessApi(body){
   await ensureUser();
   if(!fbAuth||!fbAuth.currentUser)return{ok:false,json:{}};
@@ -3470,6 +3698,7 @@ async function checkAccessServer(){
     const paid=Number(r.json.paidUntil)||0;
     localStorage.setItem(TRIAL_KEY,new Date(r.json.trialStart).toISOString());
     localStorage.setItem(LIC_EXP,String(paid));
+    if(r.json.paidPlan)localStorage.setItem(LIC_PLAN,normPlan(r.json.paidPlan));
     if(paid>Date.now())localStorage.setItem(UNLOCK_KEY,"1");else localStorage.removeItem(UNLOCK_KEY);
     localStorage.setItem(SRV_KEY,String(Date.now()));
     refreshAccess();refreshAccountUI();
@@ -3910,10 +4139,80 @@ function addTodayPlan(){
   toast(t("tdDone"));
   document.getElementById("dnevnik").scrollIntoView({behavior:"smooth"});
 }
+/* =================== SVE KATEGORIJE (Program, Profil, sve sekcije) =================== */
+function openHub(){openModal("hubModal");}
+function renderProgramModal(){
+  const b=document.getElementById("programOverview");if(!b)return;
+  b.innerHTML=overviewCardHtml();
+  b.querySelectorAll("[data-pgoal]").forEach(x=>x.onclick=()=>{
+    profile.goal=x.dataset.pgoal;saveProfile();refresh();renderProgramModal();
+    toast(t("tGoalSet",{g:x.dataset.pgoal==="deficit"?t("gDef"):x.dataset.pgoal==="surplus"?t("gSur"):t("gMaint")}));
+  });
+}
+function openProgramModal(){renderProgramModal();openModal("programModal");}
+/* Karte se premještaju u „Sve kategorije“. Klik na kartu zatvara taj prozor, pa se otvara sekcija. */
+function setupHub(){
+  const grid=document.getElementById("hubGrid");if(!grid)return;
+  ["openProgram","openToday","openPlan","openRecipes","openDb","openData","openGuide"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.setAttribute("data-hub","");
+    grid.appendChild(el);
+  });
+  document.getElementById("openProgram").onclick=openProgramModal;
+  document.getElementById("openSettings").onclick=openSettings;
+  document.getElementById("hubAccount").onclick=()=>openAccount();
+  grid.addEventListener("click",(e)=>{if(e.target.closest("[data-hub]"))closeModal("hubModal");},true);
+  document.getElementById("openHub").onclick=openHub;
+}
 function setupToday(){
   const b=document.getElementById("openToday");if(!b)return;
   b.onclick=()=>{tdPlan=null;renderTodayPlan();openModal("todayModal");};
 }
+
+/* Profil i ciljevi (sa Tagesmeta i Makroima) ubacuje se u prozor, ne na početnu stranicu */
+function mountProfileSection(){
+  const tpl=document.getElementById("profilTpl"),slot=document.getElementById("profileSlot");
+  if(tpl&&slot&&!document.getElementById("profil"))slot.appendChild(tpl.content.cloneNode(true));
+}
+/* =================== POSTAVKE: JEZIK, IZGLED, ZADANI OBROK, BAZA =================== */
+const DEFAULT_MEAL_KEY="nb_default_meal";
+function getTheme(){return localStorage.getItem(LS.theme)||"light";}
+/* mode: "light" | "dark" | "system" (prati podešavanje uređaja) */
+function applyTheme(mode){
+  const sysDark=!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark",mode==="dark"||(mode==="system"&&sysDark));
+}
+function setTheme(mode){localStorage.setItem(LS.theme,mode);applyTheme(mode);syncThemeIcon();renderSettings();}
+function setDefaultMeal(m){
+  localStorage.setItem(DEFAULT_MEAL_KEY,m);
+  quickMeal=m;selectedMeal=m;
+  renderMealPills();updateSelCalc();renderSettings();
+}
+function renderSettings(){
+  const b=document.getElementById("settingsBody");if(!b)return;
+  const cur=getTheme();
+  const btn=(attr,val,label,active)=>`<button type="button" data-${attr}="${val}" class="min-h-[46px] rounded-xl border-2 text-[13px] font-extrabold transition active:scale-95 ${active?SEL_CLS:OFF_CLS}">${label}</button>`;
+  const sec=(title,inner)=>`<section><div class="text-[12px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">${title}</div>${inner}</section>`;
+  b.innerHTML=`<div class="space-y-5">
+    ${sec(t("setLang"),`<div class="grid grid-cols-3 gap-1.5">${[["bs","BS · Bosanski"],["de","DE · Deutsch"],["en","EN · English"]].map(([v,l])=>btn("slang",v,l,lang===v)).join("")}</div>`)}
+    ${sec(t("setTheme"),`<div class="grid grid-cols-3 gap-1.5">${[["light",t("setLight")],["dark",t("setDark")],["system",t("setSystem")]].map(([v,l])=>btn("stheme",v,l,cur===v)).join("")}</div>`)}
+    ${sec(t("setMeal"),`<div class="grid grid-cols-2 gap-1.5">${MEALS.map(m=>btn("smeal",m,mealName(m),quickMeal===m)).join("")}</div><p class="text-[11px] text-slate-400 mt-1.5">${t("setMealHint")}</p>`)}
+    ${sec(t("setExtra"),`<label class="flex items-start gap-3 rounded-2xl border border-slate-200 dark:border-white/10 p-3.5 cursor-pointer"><input id="setExtraChk" type="checkbox" ${showExtra?"checked":""} class="w-5 h-5 mt-0.5 accent-emerald-500 shrink-0"><span class="text-[13px] font-bold leading-snug">${t("setExtraHint")}</span></label>`)}
+    ${sec(t("export")+" · "+t("share"),`<div class="grid grid-cols-3 gap-1.5"><button id="setExport" type="button" class="min-h-[46px] rounded-xl border-2 text-[12px] font-extrabold transition active:scale-95 ${OFF_CLS}">${t("export")}</button><button id="setShare" type="button" class="min-h-[46px] rounded-xl border-2 text-[12px] font-extrabold transition active:scale-95 ${OFF_CLS}">${t("share")}</button><button id="setImport" type="button" class="min-h-[46px] rounded-xl border-2 text-[12px] font-extrabold transition active:scale-95 ${OFF_CLS}">${t("importBackup")}</button></div>`)}
+    ${sec(t("setMore"),`<div class="grid grid-cols-1 gap-2"><button id="setData" type="button" class="min-h-[48px] rounded-2xl border border-slate-200 dark:border-white/10 font-bold text-[13px] active:scale-95 transition">${t("menuData")}</button><a href="privacy.html" target="_blank" rel="noopener" class="min-h-[48px] rounded-2xl border border-slate-200 dark:border-white/10 font-bold text-[13px] flex items-center justify-center active:scale-95 transition">${t("setPrivacy")}</a></div>`)}
+    <p class="text-center text-[11px] text-slate-400">FormaLab · ${t("setVersion")} 1.0</p>
+  </div>`;
+  b.querySelectorAll("[data-slang]").forEach(x=>x.onclick=()=>{setLang(x.dataset.slang);renderSettings();});
+  b.querySelectorAll("[data-stheme]").forEach(x=>x.onclick=()=>setTheme(x.dataset.stheme));
+  b.querySelectorAll("[data-smeal]").forEach(x=>x.onclick=()=>setDefaultMeal(x.dataset.smeal));
+  b.querySelector("#setExtraChk").onchange=(e)=>{showExtra=e.target.checked;saveExtra();renderCatOptions();renderFoodGrid();renderPickerList();renderSettings();};
+  b.querySelector("#setExport").onclick=doExport;
+  b.querySelector("#setShare").onclick=doShare;
+  b.querySelector("#setImport").onclick=()=>document.getElementById("importFile").click();
+  b.querySelector("#setData").onclick=()=>{closeModal("settingsModal");openModal("dataModal");};
+}
+function openSettings(){renderSettings();openModal("settingsModal");}
 
 /* =================== INSTALACIJA + OFFLINE =================== */
 let deferredPrompt=null;
@@ -3951,15 +4250,23 @@ function setupInstall(){
 document.addEventListener("DOMContentLoaded",()=>{
   setupInstall();
   setupPaywall();
-  load();syncThemeIcon();applyI18n();fillSelects();renderProfileInputs();renderMealPills();
+  mountProfileSection();
+  load();quickMeal=localStorage.getItem(DEFAULT_MEAL_KEY)||quickMeal;selectedMeal=quickMeal;applyTheme(getTheme());
+  if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(getTheme()==="system")applyTheme("system");});
+  syncThemeIcon();applyI18n();fillSelects();renderProfileInputs();renderMealPills();
   renderCatOptions();renderPrepChips();renderPickerList();renderFoodGrid();refresh();checkPersist();
   setupAccount();
   setupRecipes();
   setupPlan();
   setupToday();
+  const op=document.getElementById("openProgram");
+  if(op)op.onclick=openProgramModal;
+  updateProgramSub();
+  setupMenu();
+  setupHub();
   document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 
-  document.getElementById("themeBtn").onclick=()=>{document.documentElement.classList.toggle("dark");localStorage.setItem(LS.theme,document.documentElement.classList.contains("dark")?"dark":"light");syncThemeIcon();};
+  document.getElementById("themeBtn").onclick=()=>setTheme(document.documentElement.classList.contains("dark")?"light":"dark");
   document.getElementById("datePrev").onclick=()=>{selectedDate=addDaysStr(selectedDate,-1);refresh();};
   document.getElementById("dateNext").onclick=()=>{selectedDate=addDaysStr(selectedDate,1);refresh();};
   document.getElementById("dateTodayBtn").onclick=()=>{selectedDate=todayStr();refresh();};

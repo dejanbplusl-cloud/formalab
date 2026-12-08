@@ -1,15 +1,19 @@
 /*
-  FormaLab — licenca za Stripe plaćanja (6 i 12 mjeseci).
-  GET  /api/license?session_id=cs_...&uid=...  -> upisuje licencu i vraća token
+  FormaLab — licenca za Stripe plaćanja (6 mjeseci i 1 godina).
+  GET  /api/license?session_id=cs_...&uid=...  -> upisuje licencu i vraća token + paket
   POST /api/license {action:"check", token}    -> provjera tokena
   Vercel env varijable: STRIPE_SECRET_KEY, LICENSE_SECRET, GOOGLE_SERVICE_ACCOUNT_JSON
 */
 const crypto = require("crypto");
 const G = require("../lib/gcp");
 
-const PLAN_DAYS = { "6m": 183, "12m": 365 };
+const PLAN_DAYS = { "6m": 183, "1y": 365 };
+const RANK = { "6m": 1, "1y": 2, lifetime: 3 };
 const DAY = 864e5;
 const LIFETIME = 4102444800000;
+
+const normPlan = (p) => (p === "12m" ? "1y" : p);
+const higherPlan = (a, b) => ((RANK[b] || 0) > (RANK[a] || 0) ? b : (a || ""));
 
 const secret = () => process.env.LICENSE_SECRET || "";
 const stripeKey = () => process.env.STRIPE_SECRET_KEY || "";
@@ -65,29 +69,34 @@ module.exports = async (req, res) => {
 
     const s = await stripeGet(`/checkout/sessions/${sid}`);
     if (!isPaid(s)) return send(res, 200, { ok: false });
-    const plan = s.metadata && s.metadata.plan;
-    const days = PLAN_DAYS[plan];
+    const planOf = normPlan(s.metadata && s.metadata.plan);
+    const days = PLAN_DAYS[planOf];
     if (!days) return send(res, 200, { ok: false });
 
     let exp;
+    let plan;
     try {
       if (uid && s.client_reference_id === uid) {
         const cur = await G.getDoc(`users/${uid}/private/license`);
         const f = cur ? cur.fields : {};
         if (f.sid === s.id) {
-          exp = Number(f.exp) || 0; // već upisano, ne produžavaj ponovo
+          // već upisano: ne produžavaj ponovo
+          exp = Number(f.exp) || 0;
+          plan = f.plan || planOf;
         } else {
           const curExp = Number(f.exp) || 0;
           exp = curExp >= LIFETIME ? LIFETIME : Math.max(Date.now(), curExp) + days * DAY;
+          plan = higherPlan(f.plan, planOf);
           await G.commit([{
             update: {
               name: G.docName(`users/${uid}/private/license`),
-              fields: G.toFields({ ...f, exp, sid: s.id, source: "stripe", updatedAt: new Date().toISOString() }),
+              fields: G.toFields({ ...f, exp, sid: s.id, plan, source: "stripe", updatedAt: new Date().toISOString() }),
             },
           }]);
         }
       } else {
         exp = s.created * 1000 + days * DAY;
+        plan = planOf;
       }
     } catch (e) {
       console.error(e);
@@ -95,7 +104,7 @@ module.exports = async (req, res) => {
     }
 
     if (exp <= Date.now()) return send(res, 200, { ok: false, expired: true });
-    return send(res, 200, { ok: true, token: sign(s.id, exp), exp });
+    return send(res, 200, { ok: true, token: sign(s.id, exp), exp, plan });
   }
 
   if (req.method === "POST") {
