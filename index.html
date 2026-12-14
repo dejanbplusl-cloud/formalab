@@ -294,6 +294,9 @@
     <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
   </button>
 
+  <!-- TRENING & NAPREDAK (3 MJESECA / DNEVNO PRAĆENJE) -->
+  <section id="trainHomeCard" class="glass-card rounded-3xl border border-slate-200/80 dark:border-white/10 p-4 shadow-sm card-hover cursor-pointer" role="button" tabindex="0"></section>
+
   <!-- KARTICA VODA -->
   <section id="waterCard" class="glass-card rounded-3xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 shadow-sm space-y-3"></section>
 
@@ -1145,6 +1148,55 @@ const UI27={
 backExitAsk:["Klikni još jednom ukoliko želiš izaći iz aplikacije.","Tippe noch einmal auf Zurück, um die App zu beenden.","Press Back again to exit the app."]
 };
 Object.keys(UI27).forEach(k=>{TR[k]=[UI27[k][0],UI27[k][1]];TR_EN[k]=UI27[k][2];});
+
+const UI28={
+trTabPlan:["Plan i trening","Plan & Training","Plan & workout"],
+trTabProg:["Napredak i kg","Fortschritt & kg","Progress & kg"],
+trFocusLbl:["Šta je tvoj cilj treninga?","Was ist dein Trainingsziel?","What is your training goal?"],
+trFocMass:["Maksimalna mišićna masa (3 mjeseca)","Maximale Muskelmasse (3 Monate)","Maximum muscle mass (3 months)"],
+trFocMassSub:["12-sedmični plan za najveći rast, volumen po fazama i praćenje kilaža","12-Wochen-Plan für maximalen Aufbau, Phasen-Volumen & Gewichts-Tracking","12-week hypertrophy plan, phased volume & lifted weight tracking"],
+trFocBal:["Uravnoteženi trening","Ausgewogenes Training","Balanced training"],
+trFocBalSub:["Održavanje forme, snage i kondicije","Form, Kraft und Fitness ausgeglichen halten","Maintain fitness, strength and conditioning"],
+trCycleBadge:["3 MJESECA · MASA","3 MONATE · MASSE","3 MONTHS · MASS"],
+trCycleProgress:["Dan {d} / 90 · Sedmica {w} / 12","Tag {d} / 90 · Woche {w} / 12","Day {d} / 90 · Week {w} / 12"],
+trPhase1:["Mjesec 1 (Sedm. 1–4): Baza i tehnika","Monat 1 (Woche 1–4): Basis & Technik","Month 1 (W 1–4): Base & form"],
+trPhase1Desc:["Uči čistu tehniku i navikni mišiće na obim. Ostavi 2 ponavljanja u rezervi (RIR 2). Bilježi svaku kilažu!","Saubere Technik lernen, 2 Wdh. in Reserve lassen (RIR 2). Jedes Gewicht eintragen!","Nail clean form and build volume. Leave 2 reps in reserve (RIR 2). Log every weight!"],
+trPhase2:["Mjesec 2 (Sedm. 5–8): Progresivno opterećenje","Monat 2 (Woche 5–8): Steigerung & Masse","Month 2 (W 5–8): Progressive overload"],
+trPhase2Desc:["Dodaj +2,5 kg čim dohvatiš gornju granicu ponavljanja. Glavne vježbe imaju veći volumen (RIR 1–2).","Steigere um +2,5 kg, sobald du das obere Ziel erreichst. Höheres Volumen (RIR 1–2).","Add +2.5 kg whenever you hit the top rep target. Compound lifts add volume (RIR 1–2)."],
+trPhase3:["Mjesec 3 (Sedm. 9–12): Maksimalni rast","Monat 3 (Woche 9–12): Maximaler Aufbau","Month 3 (W 9–12): Peak hypertrophy"],
+trPhase3Desc:["Najveći obim i napor ciklusa: zadnju seriju guraj blizu otkaza (RIR 0–1) uz kontrolisan pokret i dobar san.","Höchstes Volumen & Intensität: letzter Satz nah ans Versagen (RIR 0–1), sauber & erholt.","Peak cycle volume & intensity: push final sets near failure (RIR 0–1) with strict form & sleep."],
+trWeekStrip:["Ova sedmica: {n} treninga","Diese Woche: {n} Trainings","This week: {n} workouts"],
+trSurplusTip:["Za maksimalnu masu u 3 mjeseca u Profilu je najbolje imati blagi suficit (+250–350 kcal) i ~2 g proteina/kg.","Für maximalen Aufbau brauchst du im Profil einen leichten Überschuss (+250–350 kcal) & ~2 g Eiweiß/kg.","For max muscle gain in 3 months, keep a lean surplus (+250–350 kcal) and ~2 g protein/kg in Profile."],
+trSetSurplusBtn:["Postavi Suficit +300 kcal","Überschuss +300 kcal setzen","Set +300 kcal surplus"],
+trSurplusDone:["Cilj postavljen na Suficit (+300 kcal)!","Ziel auf Überschuss (+300 kcal) gesetzt!","Goal set to Surplus (+300 kcal)!"],
+trRecDaysHint:["Za maksimalnu masu najbolji su 4 ili 5 treninga sedmično (Gornji/Donji ili PPL+G/D).","Für maximalen Aufbau sind 4 oder 5 Tage ideal (Ober/Unter oder PPL+O/U).","For max muscle gain, 4 or 5 days/week (Upper/Lower or PPL+U/L) works best."],
+trSet4Days:["Prebaci na 4 dana","Auf 4 Tage stellen","Switch to 4 days"],
+trRestartCycle:["Novi ciklus (Dan 1)","Neuer Zyklus (Tag 1)","Restart cycle (Day 1)"],
+trRestartConfirm:["Pokrenuti novi 3-mjesečni ciklus od danas (Dan 1)? Tvoja dosadašnja historija kilaža ostaje sačuvana.","Neuen 3-Monats-Zyklus ab heute (Tag 1) starten? Bisherige Gewichte bleiben gespeichert.","Start a new 3-month cycle from today (Day 1)? Your previous weight history stays saved."],
+trSetsWord:["ser.","Sätze","sets"],
+trKgPh:["kg","kg","kg"],
+trRepsPh:["pon.","Wdh.","reps"],
+trLastPerf:["Zadnje: {kg} kg × {r}","Zuletzt: {kg} kg × {r}","Last: {kg} kg × {r}"],
+trLastKgOnly:["Zadnje: {kg} kg","Zuletzt: {kg} kg","Last: {kg} kg"],
+trPrBadge:["Rekord: {kg} kg","Rekord: {kg} kg","PR: {kg} kg"],
+trAddWeightHint:["↑ Prešao si cilj, dodaj +2,5 kg!","↑ Ziel erreicht, +2,5 kg drauf!","↑ Hit target, add +2.5 kg!"],
+trCopyLast:["Ponovi","Übernehmen","Use last"],
+trTodayVol:["Podignuto danas: {v} kg","Heute bewegt: {v} kg","Volume today: {v} kg"],
+trWorkoutsDone:["Urađeni treninzi","Trainings","Workouts"],
+trTotalVol:["Ukupno podignuto","Gesamtvolumen","Total volume"],
+trPrCount:["Praćene vježbe","Erfasste Übungen","Tracked lifts"],
+trBodyWeightTitle:["Tjelesna kilaža (praćenje mase)","Körpergewicht (Masse-Verlauf)","Body weight (mass tracker)"],
+trBwSave:["Upiši kg","Speichern","Log kg"],
+trBwDelta:["Od početka: {d} kg","Seit Start: {d} kg","Since start: {d} kg"],
+trBwSaved:["Kilaža sačuvana: {kg} kg","Gewicht gespeichert: {kg} kg","Weight saved: {kg} kg"],
+trExProgress:["Napredak po vježbama (podignute kile)","Fortschritt pro Übung (Gewichte)","Progress by exercise (lifted weight)"],
+trExEmpty:["Upiši koliko kila dižeš pored bilo koje vježbe da pratiš napredak i rekorde iz sedmice u sedmicu.","Trage dein Gewicht bei einer Übung ein, um Fortschritt und Rekorde Woche für Woche zu sehen.","Enter your lifted weight next to any exercise to track week-by-week progress and PRs."],
+trStartToNow:["Početak {a} kg → Sada {b} kg","Start {a} kg → Jetzt {b} kg","Start {a} kg → Now {b} kg"],
+trHomeOpen:["Otvori trening","Training öffnen","Open workout"],
+trWeekDays:["Pon,Uto,Sri,Čet,Pet,Sub,Ned","Mo,Di,Mi,Do,Fr,Sa,So","Mon,Tue,Wed,Thu,Fri,Sat,Sun"],
+trSettingsFold:["Podesi dane, mjesto i podjelu","Tage, Ort & Split anpassen","Adjust days, place & split"]
+};
+Object.keys(UI28).forEach(k=>{TR[k]=[UI28[k][0],UI28[k][1]];TR_EN[k]=UI28[k][2];});
 
 function detectInitialLang(){
   const saved=localStorage.getItem("nb_lang");
@@ -2378,124 +2430,575 @@ function exListForDay(place,dayKey){
   return bank[dayKey]||WK_EX.gym[dayKey]||WK_EX.gym.d_fbA;
 }
 
-let training=lsJson(TRAIN_KEY,null)||{days:3,level:"beg",place:"gym",split:"auto"};
+function normalizeTraining(raw){
+  const d=(raw&&typeof raw==="object")?raw:{};
+  const wLog=Array.isArray(d.wLog)?d.wLog.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d||"")&&Number(x.kg)>0).map(x=>({d:String(x.d),kg:r1(x.kg)})).sort((a,b)=>a.d.localeCompare(b.d)):[];
+  return {
+    days:clamp(d.days||3,1,6),
+    level:["beg","mid","adv"].includes(d.level)?d.level:"beg",
+    place:["gym","home"].includes(d.place)?d.place:"gym",
+    split:d.split||"auto",
+    focus:d.focus==="mass3m"?"mass3m":"balanced",
+    cycleStart:/^\d{4}-\d{2}-\d{2}$/.test(d.cycleStart||"")?d.cycleStart:todayStr(),
+    cycleStarted:!!d.cycleStarted||d.focus==="mass3m",
+    wLog,
+    u:Number(d.u)||0
+  };
+}
+let training=normalizeTraining(lsJson(TRAIN_KEY,null));
 let trainLog=lsJson(TRAINLOG_KEY,{});
 let trainDate=todayStr();
-function saveTraining(){lsSave(TRAIN_KEY,training);if(typeof scheduleCloudPush==="function")scheduleCloudPush();}
-function saveTrainLog(){lsSave(TRAINLOG_KEY,trainLog);if(typeof scheduleCloudPush==="function")scheduleCloudPush();}
+let trTab="plan";
+let trDayIdx=-1;
+
+function saveTraining(){training.u=Date.now();lsSave(TRAIN_KEY,training);renderTrainHomeCard();if(typeof scheduleCloudPush==="function")scheduleCloudPush();}
+function saveTrainLog(){lsSave(TRAINLOG_KEY,trainLog);renderTrainHomeCard();if(typeof scheduleCloudPush==="function")scheduleCloudPush();}
 
 function effectiveSplit(){
   const opts=WK_OPTIONS[training.days]||["full"];
   if(training.split==="auto"||!WK_SPLITS[training.split])return opts[0];
   return training.split;
 }
-function toggleTrainEx(dayKey,exIdx,totalCount,splitKey){
+function ymdMs(s){const p=String(s||todayStr()).split("-").map(Number);return new Date(p[0],p[1]-1,p[2]).getTime();}
+function cycleInfo(refDate){
+  const start=ymdMs(training.cycleStart||todayStr());
+  const cur=ymdMs(refDate||todayStr());
+  const dayNum=clamp(Math.floor((cur-start)/864e5)+1,1,90);
+  const week=clamp(Math.ceil(dayNum/7),1,12);
+  const phase=week<=4?1:week<=8?2:3;
+  const pct=clamp(Math.round((dayNum/90)*100),1,100);
+  return {dayNum,week,phase,pct};
+}
+function workoutScheme(exIdx,ex){
+  const lvl=training.level;
+  const baseRest=Number(ex[4])||75;
+  if(training.focus==="mass3m"){
+    const ci=cycleInfo(trainDate);
+    const isMain=exIdx<2;
+    let sets=3;
+    if(ci.phase===1)sets=isMain?(lvl==="beg"?3:4):(lvl==="beg"?2:3);
+    else if(ci.phase===2)sets=isMain?4:3;
+    else sets=isMain?(lvl==="adv"?5:4):(lvl==="beg"?3:4);
+    const rest=isMain?Math.max(90,baseRest):baseRest;
+    return {sets,reps:ex[3],rest,rir:ci.phase===1?"RIR 2":ci.phase===2?"RIR 1–2":"RIR 0–1"};
+  }
+  const sets=lvl==="beg"?(profile.goal==="deficit"?2:3):lvl==="adv"?(profile.goal==="surplus"?4:3):3;
+  return {sets,reps:ex[3],rest:baseRest,rir:""};
+}
+function upperRepTarget(repStr){
+  const m=String(repStr||"").match(/(\d+)\s*[–\-]\s*(\d+)/);
+  if(m)return Number(m[2])||10;
+  const n=parseInt(repStr,10);
+  return Number.isFinite(n)&&n>0?n:10;
+}
+function canonicalExName(nameBs){return String(nameBs||"").trim();}
+function displayExNameByBs(nameBs){
+  for(const pl of ["gym","home"]){
+    for(const dk of Object.keys(WK_EX[pl])){
+      for(const ex of WK_EX[pl][dk]){
+        if(ex[0]===nameBs)return lang==="de"?ex[1]:lang==="en"?ex[2]:ex[0];
+      }
+    }
+  }
+  return nameBs;
+}
+function exProgressMap(){
+  const map={};
+  let totalWorkouts=0,totalVolume=0;
+  const dates=Object.keys(trainLog).sort();
+  dates.forEach(d=>{
+    const items=(trainLog[d]&&Array.isArray(trainLog[d].items))?trainLog[d].items:[];
+    let dayCounted=false;
+    items.forEach(rec=>{
+      if(!rec||typeof rec!=="object")return;
+      const done=Array.isArray(rec.done)?rec.done:[];
+      const lgArr=Array.isArray(rec.logs)?rec.logs:[];
+      const hasAny=done.some(Boolean)||lgArr.some(x=>x&&(Number(x.kg)>0||Number(x.reps)>0));
+      if(hasAny&&!dayCounted){totalWorkouts++;dayCounted=true;}
+      const exs=exListForDay(rec.p||"gym",rec.day);
+      const maxLen=Math.max(done.length,lgArr.length);
+      for(let i=0;i<maxLen;i++){
+        const lg=lgArr[i];
+        if(!lg||(Number(lg.kg)<=0&&Number(lg.reps)<=0))continue;
+        const name=canonicalExName(lg.name||(exs[i]&&exs[i][0])||"");
+        if(!name)continue;
+        const kg=r1(Number(lg.kg)||0),reps=Math.round(Number(lg.reps)||0),sets=Math.max(1,Math.round(Number(lg.sets)||3));
+        if(kg>0&&reps>0)totalVolume+=Math.round(kg*reps*sets);
+        if(!map[name])map[name]={name,entries:[],bestKg:0,bestReps:0};
+        map[name].entries.push({d,kg,reps,sets});
+        if(kg>map[name].bestKg||(kg===map[name].bestKg&&reps>map[name].bestReps)){
+          map[name].bestKg=kg;map[name].bestReps=reps;
+        }
+      }
+    });
+  });
+  return {map,totalWorkouts,totalVolume};
+}
+function lastExLogBefore(exName,dateStr){
+  const dates=Object.keys(trainLog).filter(d=>d<dateStr).sort().reverse();
+  for(const d of dates){
+    const items=(trainLog[d]&&Array.isArray(trainLog[d].items))?trainLog[d].items:[];
+    for(const rec of items){
+      const lgArr=Array.isArray(rec.logs)?rec.logs:[];
+      const exs=exListForDay(rec.p||"gym",rec.day);
+      for(let i=0;i<lgArr.length;i++){
+        const lg=lgArr[i];
+        if(!lg||(Number(lg.kg)<=0&&Number(lg.reps)<=0))continue;
+        const nm=canonicalExName(lg.name||(exs[i]&&exs[i][0])||"");
+        if(nm===exName)return {d,kg:r1(Number(lg.kg)||0),reps:Math.round(Number(lg.reps)||0)};
+      }
+    }
+  }
+  return null;
+}
+function weekActivityStrip(){
+  const today=todayStr(),p=today.split("-").map(Number),dt=new Date(p[0],p[1]-1,p[2]);
+  const dow=(dt.getDay()+6)%7;
+  const mon=addDaysStr(today,-dow);
+  const labels=t("trWeekDays").split(",");
+  const days=[];
+  let cnt=0;
+  for(let i=0;i<7;i++){
+    const d=addDaysStr(mon,i);
+    const items=(trainLog[d]&&Array.isArray(trainLog[d].items))?trainLog[d].items:[];
+    const trained=items.some(it=>(Array.isArray(it.done)&&it.done.some(Boolean))||(Array.isArray(it.logs)&&it.logs.some(x=>x&&(Number(x.kg)>0||Number(x.reps)>0))));
+    if(trained)cnt++;
+    days.push({d,lbl:labels[i]||"",trained,isToday:d===today});
+  }
+  return {days,cnt};
+}
+function ensureTrainRec(dayKey,totalCount,splitKey){
   if(!trainLog[trainDate])trainLog[trainDate]={u:Date.now(),items:[]};
   const arr=trainLog[trainDate].items;
   let rec=arr.find(x=>x.s===splitKey&&x.day===dayKey);
-  if(!rec){rec={s:splitKey,day:dayKey,done:Array(totalCount).fill(false),n:totalCount,p:training.place};arr.push(rec);}
-  if(!Array.isArray(rec.done)||rec.done.length!==totalCount){const nd=Array(totalCount).fill(false);(rec.done||[]).forEach((v,i)=>{if(i<totalCount)nd[i]=!!v;});rec.done=nd;rec.n=totalCount;}
-  rec.done[exIdx]=!rec.done[exIdx];
+  if(!rec){rec={s:splitKey,day:dayKey,done:Array(totalCount).fill(false),logs:Array(totalCount).fill(null),n:totalCount,p:training.place};arr.push(rec);}
+  if(!Array.isArray(rec.done)||rec.done.length!==totalCount){
+    const nd=Array(totalCount).fill(false);(rec.done||[]).forEach((v,i)=>{if(i<totalCount)nd[i]=!!v;});
+    rec.done=nd;rec.n=totalCount;
+  }
+  if(!Array.isArray(rec.logs)||rec.logs.length!==totalCount){
+    const nl=Array(totalCount).fill(null);(rec.logs||[]).forEach((v,i)=>{if(i<totalCount&&v&&typeof v==="object")nl[i]={kg:r1(v.kg||0),reps:Math.round(v.reps||0),sets:Math.round(v.sets||3),name:String(v.name||"")};});
+    rec.logs=nl;
+  }
   rec.p=training.place;
+  return rec;
+}
+function toggleTrainEx(dayKey,exIdx,totalCount,splitKey){
+  const rec=ensureTrainRec(dayKey,totalCount,splitKey);
+  rec.done[exIdx]=!rec.done[exIdx];
   trainLog[trainDate].u=Date.now();
   saveTrainLog();renderTraining();
 }
+function dayVolumeSum(rec,exs){
+  if(!rec||!Array.isArray(rec.logs))return 0;
+  let sum=0;
+  rec.logs.forEach((lg,i)=>{
+    if(!lg)return;
+    const kg=Number(lg.kg)||0,reps=Number(lg.reps)||0,sets=Math.max(1,Number(lg.sets)||workoutScheme(i,exs[i]||[]).sets||3);
+    if(kg>0&&reps>0)sum+=Math.round(kg*reps*sets);
+  });
+  return sum;
+}
+function updateExPerf(dayKey,exIdx,totalCount,splitKey,exName,setsCount,field,rawVal,exArr){
+  const rec=ensureTrainRec(dayKey,totalCount,splitKey);
+  const cur=rec.logs[exIdx]||{kg:0,reps:0,sets:setsCount,name:exName};
+  const v=parseFloat(String(rawVal||"").replace(",","."));
+  if(field==="kg")cur.kg=Number.isFinite(v)&&v>0?clamp(r1(v),0,999):0;
+  else cur.reps=Number.isFinite(v)&&v>0?clamp(Math.round(v),0,200):0;
+  cur.sets=setsCount;cur.name=exName;
+  rec.logs[exIdx]=(cur.kg>0||cur.reps>0)?cur:null;
+  trainLog[trainDate].u=Date.now();
+  saveTrainLog();
+  const volEl=document.getElementById("trVolBadge");
+  if(volEl){
+    const vol=dayVolumeSum(rec,exArr);
+    volEl.textContent=vol>0?t("trTodayVol",{v:fmt(vol)}):"";
+  }
+  const dEl=document.getElementById("trExDelta_"+exIdx);
+  if(dEl){
+    const last=lastExLogBefore(exName,trainDate);
+    if(cur.kg>0&&last&&last.kg>0){
+      const diff=r1(cur.kg-last.kg);
+      if(diff>0)dEl.innerHTML=`<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold">↑ +${fmt1(diff)} kg</span>`;
+      else if(diff<0)dEl.innerHTML=`<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-500 font-bold">${fmt1(diff)} kg</span>`;
+      else dEl.innerHTML="";
+    }else dEl.innerHTML="";
+  }
+}
+
+function renderTrainHomeCard(){
+  const el=document.getElementById("trainHomeCard");if(!el)return;
+  const sp=effectiveSplit();
+  const daysList=(WK_SPLITS[sp]||WK_SPLITS.full)(training.days);
+  const today=todayStr(),wk=weekActivityStrip(),ci=cycleInfo(today);
+  const dayRecs=(trainLog[today]&&trainLog[today].items)||[];
+  let doneA=0,doneB=0;
+  dayRecs.forEach(r=>{
+    const c=Array.isArray(r.done)?r.done.filter(Boolean).length:0;
+    if(c>0||r.s===sp){doneA+=c;doneB+=Number(r.n)||0;}
+  });
+  const isMass=training.focus==="mass3m";
+  el.innerHTML=`
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2.5 py-0.5 rounded-lg font-black text-[10.5px] uppercase tracking-wider shrink-0 ${isMass?"bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300":"bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300"}">${escapeHtml(isMass?t("trCycleBadge"):t("trTitle"))}</span>
+        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 truncate">${escapeHtml(t("sp_"+sp))} · ${training.days}×</span>
+      </div>
+      <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 shrink-0">${escapeHtml(t("trHomeOpen"))} ›</span>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <div class="min-w-[140px] flex-1 space-y-1.5">
+        <div class="text-sm font-extrabold truncate">${isMass?escapeHtml(t("trCycleProgress",{d:ci.dayNum,w:ci.week})):escapeHtml(t("trWeekStrip",{n:wk.cnt}))}${doneB>0?" · "+escapeHtml(t("trDoneCount",{a:doneA,b:doneB})):""}</div>
+        ${isMass?`<div class="bar-track"><div class="h-full bg-emerald-500 bar-anim rounded-full" style="width:${ci.pct}%"></div></div>`:""}
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        ${wk.days.map(d=>`<span title="${escapeHtml(d.d)}" class="w-6 h-6 rounded-lg text-[10px] font-extrabold flex items-center justify-center ${d.trained?"bg-emerald-500 text-white":d.isToday?"border-2 border-emerald-500 text-emerald-600 dark:text-emerald-400":"bg-slate-100 dark:bg-white/5 text-slate-400"}">${escapeHtml(d.lbl.charAt(0))}</span>`).join("")}
+      </div>
+    </div>`;
+}
+
 function renderTraining(){
   const body=document.getElementById("trBody");if(!body)return;
   const title=document.getElementById("trModalTitle");if(title)title.textContent=t("trTitle");
   const recSplit=(WK_OPTIONS[training.days]||["full"])[0];
   const sp=effectiveSplit();
   const daysList=(WK_SPLITS[sp]||WK_SPLITS.full)(training.days);
-  const setsCount=training.level==="beg"?(profile.goal==="deficit"?2:3):training.level==="adv"?(profile.goal==="surplus"?4:3):3;
-  const whyKey="trWhy_"+training.days;
-  const goalKey=profile.goal==="deficit"?"trGoal_deficit":profile.goal==="surplus"?"trGoal_surplus":"trGoal_maintenance";
   const allSplits=["auto","full","ul","pp","ppl","pplul","classic"];
   const dayRecs=(trainLog[trainDate]&&trainLog[trainDate].items)||[];
+  const ci=cycleInfo(trainDate);
+  const wk=weekActivityStrip();
+  const isMass=training.focus==="mass3m";
 
-  const histDates=Object.keys(trainLog).filter(d=>(trainLog[d].items||[]).some(it=>(it.done||[]).some(Boolean))).sort().reverse().slice(0,12);
+  /* Pametan početni dan treninga: ako postoji unos za ovaj datum, otvori taj dan */
+  if(trDayIdx<0||trDayIdx>=daysList.length){
+    const loggedIdx=daysList.findIndex(dk=>dayRecs.some(r=>r.s===sp&&r.day===dk&&((r.done&&r.done.some(Boolean))||(r.logs&&r.logs.some(Boolean)))));
+    trDayIdx=loggedIdx>=0?loggedIdx:0;
+  }
+  const activeDayKey=daysList[trDayIdx]||daysList[0];
+
+  const ON_TAB="bg-white dark:bg-slate-900 shadow-xs text-emerald-600 dark:text-emerald-400";
+  const OFF_TAB="text-slate-500 dark:text-slate-400";
+  const tabsHtml=`
+    <div class="grid grid-cols-2 gap-1 bg-slate-100 dark:bg-white/5 p-1 rounded-xl text-xs font-extrabold">
+      <button type="button" data-trtab="plan" class="py-2 rounded-lg cursor-pointer transition ${trTab==="plan"?ON_TAB:OFF_TAB}">${escapeHtml(t("trTabPlan"))}</button>
+      <button type="button" data-trtab="progress" class="py-2 rounded-lg cursor-pointer transition ${trTab==="progress"?ON_TAB:OFF_TAB}">${escapeHtml(t("trTabProg"))}</button>
+    </div>`;
+
+  if(trTab==="progress"){
+    const prog=exProgressMap();
+    const exList=Object.values(prog.map).sort((a,b)=>b.entries.length-a.entries.length||b.bestKg-a.bestKg);
+    const histDates=Object.keys(trainLog).filter(d=>(trainLog[d].items||[]).some(it=>(it.done&&it.done.some(Boolean))||(it.logs&&it.logs.some(x=>x&&(Number(x.kg)>0||Number(x.reps)>0))))).sort().reverse().slice(0,20);
+    const wLog=Array.isArray(training.wLog)?training.wLog:[];
+    const startBw=wLog.length?wLog[0].kg:profile.weight;
+    const curBw=wLog.length?wLog[wLog.length-1].kg:profile.weight;
+    const bwDelta=r1(curBw-startBw);
+
+    body.innerHTML=`
+      ${tabsHtml}
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="rounded-2xl bg-slate-50 dark:bg-white/5 p-3"><div class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(t("trWorkoutsDone"))}</div><b class="text-lg font-black text-emerald-600 dark:text-emerald-400 tnum">${prog.totalWorkouts}</b></div>
+        <div class="rounded-2xl bg-slate-50 dark:bg-white/5 p-3"><div class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(t("trTotalVol"))}</div><b class="text-lg font-black tnum">${fmt(prog.totalVolume)} kg</b></div>
+        <div class="rounded-2xl bg-slate-50 dark:bg-white/5 p-3"><div class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(t("trPrCount"))}</div><b class="text-lg font-black tnum">${exList.length}</b></div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="font-extrabold text-sm">${escapeHtml(t("trBodyWeightTitle"))}</h4>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">${fmt1(curBw)} kg${wLog.length>1?" · "+escapeHtml(t("trBwDelta",{d:(bwDelta>=0?"+":"")+fmt1(bwDelta)})):""}</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="trBwIn" type="number" step="0.1" min="30" max="250" inputmode="decimal" value="${curBw}" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-xs">
+            <button id="trBwBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white font-extrabold cursor-pointer">${escapeHtml(t("trBwSave"))}</button>
+          </div>
+        </div>
+        ${wLog.length?`<div class="flex flex-wrap gap-1.5">${wLog.slice(-8).reverse().map(w=>`<span class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-white/5 text-[11px] font-bold tnum">${escapeHtml(compactDate(w.d))}: <b>${fmt1(w.kg)} kg</b></span>`).join("")}</div>`:""}
+      </div>
+
+      <div class="space-y-2.5">
+        <h4 class="font-extrabold text-sm">${escapeHtml(t("trExProgress"))}</h4>
+        ${exList.length?exList.map(ex=>{
+          const first=ex.entries[0],last=ex.entries[ex.entries.length-1];
+          const delta=r1(last.kg-first.kg);
+          const recent=ex.entries.slice(-5).reverse();
+          const maxKg=Math.max(1,ex.bestKg);
+          return `<div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 space-y-2 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold text-sm truncate">${escapeHtml(displayExNameByBs(ex.name))}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 tnum">${escapeHtml(t("trStartToNow",{a:fmt1(first.kg),b:fmt1(last.kg)}))}</div>
+              </div>
+              <div class="text-right shrink-0 space-y-0.5">
+                <span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10.5px] font-extrabold tnum">${escapeHtml(t("trPrBadge",{kg:fmt1(ex.bestKg)}))}</span>
+                ${delta!==0?`<div class="text-[11px] font-extrabold tnum ${delta>0?"text-emerald-600 dark:text-emerald-400":"text-slate-400"}">${delta>0?"+":""}${fmt1(delta)} kg</div>`:""}
+              </div>
+            </div>
+            <div class="space-y-1">
+              ${recent.map(en=>`<div class="flex items-center gap-2 text-[11px] tnum">
+                <span class="w-16 text-slate-400 shrink-0">${escapeHtml(compactDate(en.d))}</span>
+                <div class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${clamp(Math.round(en.kg/maxKg*100),8,100)}%"></div></div>
+                <b class="w-20 text-right shrink-0">${fmt1(en.kg)} kg × ${en.reps||"—"}</b>
+              </div>`).join("")}
+            </div>
+          </div>`;
+        }).join(""):`<div class="rounded-2xl bg-slate-50 dark:bg-white/5 p-4 text-xs text-slate-500">${escapeHtml(t("trExEmpty"))}</div>`}
+      </div>
+
+      <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-1"><h4 class="font-extrabold text-sm">${escapeHtml(t("trHistory"))}</h4><span class="text-[11px] text-slate-400">${escapeHtml(t("trHistHint"))}</span></div>
+        ${histDates.length?`<div class="space-y-1">${histDates.map(d=>{
+          const its=(trainLog[d].items||[]).filter(x=>(x.done&&x.done.some(Boolean))||(x.logs&&x.logs.some(Boolean)));
+          const sum=its.map(x=>`${t(x.day)} (${(x.done||[]).filter(Boolean).length}/${x.n})`).join(", ");
+          const vol=its.reduce((s,x)=>s+dayVolumeSum(x,exListForDay(x.p||"gym",x.day)),0);
+          return `<button type="button" data-trdate="${d}" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 hover:bg-slate-100 text-xs flex justify-between gap-2 cursor-pointer"><b>${escapeHtml(compactDate(d))}</b><span class="text-slate-500 truncate">${escapeHtml(sum)}${vol>0?" · "+fmt(vol)+" kg":""}</span></button>`;
+        }).join("")}</div>`:`<p class="text-xs text-slate-400">${escapeHtml(t("trHistEmpty"))}</p>`}
+      </div>`;
+
+    body.querySelectorAll("[data-trtab]").forEach(b=>b.onclick=()=>{trTab=b.dataset.trtab;renderTraining();});
+    body.querySelectorAll("[data-trdate]").forEach(b=>b.onclick=()=>{trainDate=b.dataset.trdate;trDayIdx=-1;trTab="plan";renderTraining();});
+    const bwBtn=document.getElementById("trBwBtn");
+    if(bwBtn)bwBtn.onclick=()=>{
+      const val=parseFloat(String(document.getElementById("trBwIn").value||"").replace(",","."));
+      if(!Number.isFinite(val)||val<30||val>250)return;
+      const kg=clamp(r1(val),30,250);
+      if(!Array.isArray(training.wLog))training.wLog=[];
+      const td=todayStr();
+      const ex=training.wLog.find(x=>x.d===td);
+      if(ex)ex.kg=kg;else training.wLog.push({d:td,kg});
+      training.wLog.sort((a,b)=>a.d.localeCompare(b.d));
+      profile.weight=kg;saveProfile();saveTraining();fillProfileInputs();refresh();
+      toast(t("trBwSaved",{kg:fmt1(kg)}));renderTraining();
+    };
+    return;
+  }
+
+  /* TAB 1: PLAN I DNEVNI TRENING */
+  const exs=exListForDay(training.place,activeDayKey);
+  const rec=dayRecs.find(x=>x.s===sp&&x.day===activeDayKey);
+  const doneArr=(rec&&Array.isArray(rec.done))?rec.done:[];
+  const lgArr=(rec&&Array.isArray(rec.logs))?rec.logs:[];
+  const doneCnt=doneArr.filter(Boolean).length;
+  const todayVol=dayVolumeSum(rec,exs);
+
+  const phaseTitle=t("trPhase"+ci.phase),phaseDesc=t("trPhase"+ci.phase+"Desc");
+  const whyKey="trWhy_"+training.days;
+  const goalKey=profile.goal==="deficit"?"trGoal_deficit":profile.goal==="surplus"?"trGoal_surplus":"trGoal_maintenance";
 
   body.innerHTML=`
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-      <div><label class="font-bold text-slate-500">${escapeHtml(t("trDays"))}</label>
-        <select id="trDaysSel" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
-          ${[1,2,3,4,5,6].map(n=>`<option value="${n}"${training.days===n?" selected":""}>${n}× / ${lang==="bs"?"sedm.":lang==="de"?"Woche":"week"}</option>`).join("")}
-        </select>
-      </div>
-      <div><label class="font-bold text-slate-500">${escapeHtml(t("trLevel"))}</label>
-        <select id="trLvlSel" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
-          ${["beg","mid","adv"].map(l=>`<option value="${l}"${training.level===l?" selected":""}>${escapeHtml(t("trLvl_"+l))}</option>`).join("")}
-        </select>
-      </div>
-      <div><label class="font-bold text-slate-500">${escapeHtml(t("trPlace"))}</label>
-        <select id="trPlaceSel" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
-          ${["gym","home"].map(p=>`<option value="${p}"${training.place===p?" selected":""}>${escapeHtml(t("trPlace_"+p))}</option>`).join("")}
-        </select>
-      </div>
-      <div><label class="font-bold text-slate-500">${escapeHtml(t("trSplit"))}</label>
-        <select id="trSplitSel" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
-          ${allSplits.map(s=>`<option value="${s}"${training.split===s?" selected":""}>${s==="auto"?escapeHtml(t("trAuto")):escapeHtml(t("sp_"+s))}${s===recSplit?" ("+escapeHtml(t("trRecTag"))+")":""}</option>`).join("")}
-        </select>
-      </div>
-    </div>
+    ${tabsHtml}
 
-    <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 p-3.5 text-xs space-y-1">
-      <div class="font-extrabold text-emerald-800 dark:text-emerald-300">${escapeHtml(training.split==="auto"?t("trRec",{n:training.days,s:t("sp_"+sp)}):t("trChosen",{s:t("sp_"+sp),r:t("sp_"+recSplit)}))}</div>
-      <p class="text-slate-600 dark:text-slate-300">${escapeHtml(t(whyKey))}</p>
-      <p class="text-slate-600 dark:text-slate-300">${escapeHtml(t(goalKey))} ${escapeHtml(training.place==="home"?t("trHomeNote"):t("trProg"))}</p>
-      <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(t("trWarm"))}</p>
-    </div>
-
-    <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 dark:bg-white/5 rounded-xl px-3.5 py-2.5">
-      <div><b>${escapeHtml(t("trLogDate"))}:</b> <span class="text-slate-500">${escapeHtml(t("trLogHint"))}</span></div>
-      <input id="trDateIn" type="date" value="${trainDate}" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 font-bold">
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      ${daysList.map((dk,di)=>{
-        const exs=exListForDay(training.place,dk);
-        const rec=dayRecs.find(x=>x.s===sp&&x.day===dk);
-        const doneArr=(rec&&Array.isArray(rec.done))?rec.done:[];
-        const doneCnt=doneArr.filter(Boolean).length;
-        return `<div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 space-y-2.5">
+    <!-- IZBOR CILJA TRENINGA (Maksimalna masa 3 mjeseca / Uravnoteženi) -->
+    <div class="space-y-1.5">
+      <div class="text-xs font-bold text-slate-500 dark:text-slate-400">${escapeHtml(t("trFocusLbl"))}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button type="button" data-trfoc="mass3m" class="text-left rounded-2xl border p-3 transition cursor-pointer ${isMass?"border-emerald-500 bg-emerald-50/80 dark:bg-emerald-500/15 ring-2 ring-emerald-500/20":"border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}">
           <div class="flex items-center justify-between gap-2">
-            <div><span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">${escapeHtml(t("dayWord"))} ${di+1}</span><h4 class="font-extrabold text-sm">${escapeHtml(t(dk))}</h4></div>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${doneCnt===exs.length?"bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300":"bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"}">${escapeHtml(t("trDoneCount",{a:doneCnt,b:exs.length}))}</span>
+            <span class="font-extrabold text-sm">${escapeHtml(t("trFocMass"))}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${isMass?"bg-emerald-500 text-white":"bg-slate-100 dark:bg-white/10 text-slate-500"}">3 MJ.</span>
           </div>
-          <div class="space-y-1.5">
-            ${exs.map((ex,ei)=>{
-              const chk=!!doneArr[ei];
-              const nm=lang==="de"?ex[1]:lang==="en"?ex[2]:ex[0];
-              return `<label class="flex items-start sm:items-center gap-2.5 rounded-xl p-2 cursor-pointer transition ${chk?"bg-emerald-50/70 dark:bg-emerald-500/10 line-through opacity-75":"bg-slate-50 dark:bg-white/5 hover:bg-slate-100"}">
-                <input type="checkbox" data-trex="${escapeHtml(dk)}|${ei}|${exs.length}|${escapeHtml(sp)}" ${chk?"checked":""} class="w-4 h-4 mt-0.5 sm:mt-0 accent-emerald-500 shrink-0">
-                <span class="flex-1 min-w-0 text-xs font-bold leading-snug break-words">${escapeHtml(nm)}</span>
-                <span class="text-[11px] text-slate-500 shrink-0 whitespace-nowrap">${setsCount}×${escapeHtml(ex[3])} · ${ex[4]}s</span>
-              </label>`;
-            }).join("")}
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${escapeHtml(t("trFocMassSub"))}</p>
+        </button>
+        <button type="button" data-trfoc="balanced" class="text-left rounded-2xl border p-3 transition cursor-pointer ${!isMass?"border-emerald-500 bg-emerald-50/80 dark:bg-emerald-500/15 ring-2 ring-emerald-500/20":"border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}">
+          <div class="font-extrabold text-sm">${escapeHtml(t("trFocBal"))}</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${escapeHtml(t("trFocBalSub"))}</p>
+        </button>
+      </div>
+    </div>
+
+    ${isMass?`
+      <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/70 dark:from-emerald-500/15 dark:to-teal-500/10 border border-emerald-200 dark:border-emerald-500/25 p-3.5 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black uppercase tracking-wider">${escapeHtml(t("trCycleBadge"))}</span>
+            <div class="font-black text-sm text-emerald-900 dark:text-emerald-200 mt-1">${escapeHtml(t("trCycleProgress",{d:ci.dayNum,w:ci.week}))}</div>
           </div>
-        </div>`;
+          <button id="trResetCycleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-emerald-200 dark:border-white/10 text-[11px] font-bold cursor-pointer">${escapeHtml(t("trRestartCycle"))}</button>
+        </div>
+        <div class="bar-track"><div class="h-full bg-emerald-500 bar-anim rounded-full" style="width:${ci.pct}%"></div></div>
+        <div class="font-extrabold text-emerald-800 dark:text-emerald-300">${escapeHtml(phaseTitle)}</div>
+        <p class="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(phaseDesc)}</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-emerald-200/70 dark:border-white/10">
+          <span class="font-bold text-slate-600 dark:text-slate-300">${escapeHtml(t("trWeekStrip",{n:wk.cnt}))}</span>
+          <div class="flex gap-1">${wk.days.map(d=>`<span class="w-6 h-6 rounded-lg text-[10px] font-extrabold flex items-center justify-center ${d.trained?"bg-emerald-500 text-white":d.isToday?"border-2 border-emerald-500 text-emerald-700 dark:text-emerald-300":"bg-white/80 dark:bg-white/10 text-slate-400"}">${escapeHtml(d.lbl.charAt(0))}</span>`).join("")}</div>
+        </div>
+        ${profile.goal!=="surplus"?`<div class="rounded-xl bg-amber-50/90 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold text-amber-900 dark:text-amber-200 flex-1 min-w-[180px]">${escapeHtml(t("trSurplusTip"))}</span>
+          <button id="trSetSurplusBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-[11px] font-extrabold cursor-pointer shrink-0">${escapeHtml(t("trSetSurplusBtn"))}</button>
+        </div>`:""}
+        ${training.days<3?`<div class="rounded-xl bg-white/80 dark:bg-white/10 p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold flex-1 min-w-[180px]">${escapeHtml(t("trRecDaysHint"))}</span>
+          <button id="trSet4Btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold cursor-pointer shrink-0">${escapeHtml(t("trSet4Days"))}</button>
+        </div>`:""}
+      </div>`:""}
+
+    <!-- PODEŠAVANJA PLANA (sklopivo na telefonu da ostane pregledno) -->
+    <details class="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 p-3 text-xs"${!isMass?" open":""}>
+      <summary class="flex items-center justify-between gap-2 font-extrabold cursor-pointer">
+        <span>${escapeHtml(t("trSettingsFold"))} · <span class="text-emerald-600 dark:text-emerald-400">${training.days}× · ${escapeHtml(t("trPlace_"+training.place))} · ${escapeHtml(t("sp_"+sp))}</span></span>
+        <span class="text-slate-400">▾</span>
+      </summary>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3">
+        <div><label class="font-bold text-slate-500">${escapeHtml(t("trDays"))}</label>
+          <select id="trDaysSel" class="w-full mt-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 font-bold">
+            ${[1,2,3,4,5,6].map(n=>`<option value="${n}"${training.days===n?" selected":""}>${n}× / ${lang==="bs"?"sedm.":lang==="de"?"Woche":"week"}</option>`).join("")}
+          </select>
+        </div>
+        <div><label class="font-bold text-slate-500">${escapeHtml(t("trLevel"))}</label>
+          <select id="trLvlSel" class="w-full mt-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 font-bold">
+            ${["beg","mid","adv"].map(l=>`<option value="${l}"${training.level===l?" selected":""}>${escapeHtml(t("trLvl_"+l))}</option>`).join("")}
+          </select>
+        </div>
+        <div><label class="font-bold text-slate-500">${escapeHtml(t("trPlace"))}</label>
+          <select id="trPlaceSel" class="w-full mt-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 font-bold">
+            ${["gym","home"].map(p=>`<option value="${p}"${training.place===p?" selected":""}>${escapeHtml(t("trPlace_"+p))}</option>`).join("")}
+          </select>
+        </div>
+        <div><label class="font-bold text-slate-500">${escapeHtml(t("trSplit"))}</label>
+          <select id="trSplitSel" class="w-full mt-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 font-bold">
+            ${allSplits.map(s=>`<option value="${s}"${training.split===s?" selected":""}>${s==="auto"?escapeHtml(t("trAuto")):escapeHtml(t("sp_"+s))}${s===recSplit?" ("+escapeHtml(t("trRecTag"))+")":""}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
+        <div><b>${escapeHtml(training.split==="auto"?t("trRec",{n:training.days,s:t("sp_"+sp)}):t("trChosen",{s:t("sp_"+sp),r:t("sp_"+recSplit)}))}</b> — ${escapeHtml(t(whyKey))}</div>
+        <div>${escapeHtml(t(goalKey))} ${escapeHtml(training.place==="home"?t("trHomeNote"):t("trProg"))}</div>
+      </div>
+    </details>
+
+    <!-- DATUM I IZBOR DANA TRENINGA -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 dark:bg-white/5 rounded-xl px-3.5 py-2.5">
+      <div><b>${escapeHtml(t("trLogDate"))}:</b> <span id="trVolBadge" class="text-emerald-600 dark:text-emerald-400 font-extrabold">${todayVol>0?escapeHtml(t("trTodayVol",{v:fmt(todayVol)})):escapeHtml(t("trWarm"))}</span></div>
+      <div class="flex items-center gap-1.5">
+        <input id="trDateIn" type="date" value="${trainDate}" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 font-bold">
+        ${trainDate!==todayStr()?`<button id="trDateTodayBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-white font-bold cursor-pointer">${escapeHtml(t("today"))}</button>`:""}
+      </div>
+    </div>
+
+    <!-- DANI PODJELE (1 klik za prebacivanje Dana 1, 2, 3...) -->
+    <div class="flex flex-wrap gap-1.5">
+      ${daysList.map((dk,di)=>{
+        const dExs=exListForDay(training.place,dk);
+        const dRec=dayRecs.find(x=>x.s===sp&&x.day===dk);
+        const dCnt=(dRec&&Array.isArray(dRec.done))?dRec.done.filter(Boolean).length:0;
+        const active=di===trDayIdx;
+        return `<button type="button" data-trday="${di}" class="px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer transition flex items-center gap-1.5 ${active?"border-emerald-500 bg-emerald-500 text-white shadow-xs":"border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 hover:bg-slate-50"}">
+          <span>${escapeHtml(t("dayWord"))} ${di+1}</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] ${active?"bg-white/20 text-white":dCnt===dExs.length?"bg-emerald-100 text-emerald-700":"bg-slate-100 dark:bg-white/10 text-slate-500"}">${dCnt}/${dExs.length}</span>
+        </button>`;
       }).join("")}
     </div>
 
-    <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 space-y-2">
-      <div class="flex flex-wrap items-center justify-between gap-1"><h4 class="font-extrabold text-sm">${escapeHtml(t("trHistory"))}</h4><span class="text-[11px] text-slate-400">${escapeHtml(t("trHistHint"))}</span></div>
-      ${histDates.length?`<div class="space-y-1">${histDates.map(d=>{
-        const its=(trainLog[d].items||[]).filter(x=>(x.done||[]).some(Boolean));
-        const sum=its.map(x=>`${t(x.day)} (${(x.done||[]).filter(Boolean).length}/${x.n})`).join(", ");
-        return `<button type="button" data-trdate="${d}" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 hover:bg-slate-100 text-xs flex justify-between gap-2 cursor-pointer"><b>${escapeHtml(compactDate(d))}</b><span class="text-slate-500 truncate">${escapeHtml(sum)}</span></button>`;
-      }).join("")}</div>`:`<p class="text-xs text-slate-400">${escapeHtml(t("trHistEmpty"))}</p>`}
+    <!-- AKTIVNI DAN TRENINGA + UPIS KILAŽE I PONAVLJANJA -->
+    <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">${escapeHtml(t("dayWord"))} ${trDayIdx+1} · ${escapeHtml(t("sp_"+sp))}</span>
+          <h4 class="font-extrabold text-base">${escapeHtml(t(activeDayKey))}</h4>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${doneCnt===exs.length?"bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300":"bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"}">${escapeHtml(t("trDoneCount",{a:doneCnt,b:exs.length}))}</span>
+      </div>
+
+      <div class="space-y-2">
+        ${exs.map((ex,ei)=>{
+          const chk=!!doneArr[ei];
+          const nm=lang==="de"?ex[1]:lang==="en"?ex[2]:ex[0];
+          const sch=workoutScheme(ei,ex);
+          const curLg=(lgArr[ei]&&typeof lgArr[ei]==="object")?lgArr[ei]:null;
+          const curKg=curLg&&curLg.kg>0?curLg.kg:"";
+          const curReps=curLg&&curLg.reps>0?curLg.reps:"";
+          const last=lastExLogBefore(ex[0],trainDate);
+          const upTgt=upperRepTarget(sch.reps);
+          const readyToAdd=last&&last.kg>0&&last.reps>=upTgt&&(!curKg||Number(curKg)<=last.kg);
+          let deltaHtml="";
+          if(curKg&&last&&last.kg>0){
+            const diff=r1(Number(curKg)-last.kg);
+            if(diff>0)deltaHtml=`<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold">↑ +${fmt1(diff)} kg</span>`;
+            else if(diff<0)deltaHtml=`<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-500 font-bold">${fmt1(diff)} kg</span>`;
+          }
+          return `<div class="rounded-2xl border p-2.5 sm:p-3 space-y-2 transition ${chk?"border-emerald-300 dark:border-emerald-500/35 bg-emerald-50/50 dark:bg-emerald-500/10":"border-slate-200/70 dark:border-white/10 bg-slate-50/60 dark:bg-white/5"}">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" data-trex="${escapeHtml(activeDayKey)}|${ei}|${exs.length}|${escapeHtml(sp)}" ${chk?"checked":""} class="w-5 h-5 mt-0.5 accent-emerald-500 shrink-0 cursor-pointer">
+              <div class="flex-1 min-w-0">
+                <div class="font-extrabold text-xs sm:text-sm leading-snug break-words ${chk?"line-through opacity-70":""}">${escapeHtml(nm)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span class="font-bold text-slate-700 dark:text-slate-200">${sch.sets}×${escapeHtml(sch.reps)}</span>
+                  <span>· ${sch.rest}s ${escapeHtml(t("trRest"))}</span>
+                  ${sch.rir?`<span class="px-1.5 py-0.5 rounded bg-emerald-100/70 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-bold text-[10px]">${sch.rir}</span>`:""}
+                </div>
+              </div>
+            </label>
+            <div class="flex flex-wrap items-center gap-1.5 pl-7 text-xs">
+              <div class="flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-2 py-1">
+                <input type="number" step="0.5" min="0" max="999" inputmode="decimal" data-trkg="${ei}" value="${curKg}" placeholder="${last&&last.kg>0?last.kg:escapeHtml(t("trKgPh"))}" class="w-16 bg-transparent font-extrabold text-xs outline-none tnum">
+                <span class="text-[11px] font-bold text-slate-400">kg</span>
+              </div>
+              <span class="text-slate-400 font-bold">×</span>
+              <div class="flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-2 py-1">
+                <input type="number" step="1" min="0" max="200" inputmode="numeric" data-trrep="${ei}" value="${curReps}" placeholder="${last&&last.reps>0?last.reps:escapeHtml(t("trRepsPh"))}" class="w-14 bg-transparent font-extrabold text-xs outline-none tnum">
+                <span class="text-[11px] font-bold text-slate-400">${escapeHtml(t("trRepsPh"))}</span>
+              </div>
+              ${last?`<button type="button" data-trcopy="${ei}|${last.kg}|${last.reps}" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-slate-200 text-[10.5px] font-bold cursor-pointer">${escapeHtml(last.reps>0?t("trLastPerf",{kg:fmt1(last.kg),r:last.reps}):t("trLastKgOnly",{kg:fmt1(last.kg)}))}</button>`:""}
+              <span id="trExDelta_${ei}" class="text-[10.5px]">${deltaHtml}</span>
+              ${readyToAdd?`<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-extrabold text-[10.5px]">${escapeHtml(t("trAddWeightHint"))}</span>`:""}
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
     </div>
+
     <p class="text-[11px] text-slate-400 text-center">${escapeHtml(t("trNote"))}</p>`;
 
-  document.getElementById("trDaysSel").onchange=(e)=>{training.days=+e.target.value;saveTraining();renderTraining();};
-  document.getElementById("trLvlSel").onchange=(e)=>{training.level=e.target.value;saveTraining();renderTraining();};
-  document.getElementById("trPlaceSel").onchange=(e)=>{training.place=e.target.value;saveTraining();renderTraining();};
-  document.getElementById("trSplitSel").onchange=(e)=>{training.split=e.target.value;saveTraining();renderTraining();};
-  document.getElementById("trDateIn").onchange=(e)=>{if(e.target.value){trainDate=e.target.value;renderTraining();}};
+  body.querySelectorAll("[data-trtab]").forEach(b=>b.onclick=()=>{trTab=b.dataset.trtab;renderTraining();});
+  body.querySelectorAll("[data-trfoc]").forEach(b=>b.onclick=()=>{
+    training.focus=b.dataset.trfoc;
+    if(training.focus==="mass3m"&&!training.cycleStarted){training.cycleStart=todayStr();training.cycleStarted=true;}
+    saveTraining();renderTraining();
+  });
+  body.querySelectorAll("[data-trday]").forEach(b=>b.onclick=()=>{trDayIdx=+b.dataset.trday;renderTraining();});
+  const rst=document.getElementById("trResetCycleBtn");
+  if(rst)rst.onclick=()=>{if(confirm(t("trRestartConfirm"))){training.cycleStart=todayStr();saveTraining();renderTraining();}};
+  const ssBtn=document.getElementById("trSetSurplusBtn");
+  if(ssBtn)ssBtn.onclick=()=>{profile.goal="surplus";profile.surPreset="custom";profile.surCustom=300;saveProfile();fillProfileInputs();refresh();toast(t("trSurplusDone"));renderTraining();};
+  const s4Btn=document.getElementById("trSet4Btn");
+  if(s4Btn)s4Btn.onclick=()=>{training.days=4;training.split="auto";trDayIdx=0;saveTraining();renderTraining();};
+
+  const el=(id)=>document.getElementById(id);
+  if(el("trDaysSel"))el("trDaysSel").onchange=(e)=>{training.days=+e.target.value;trDayIdx=0;saveTraining();renderTraining();};
+  if(el("trLvlSel"))el("trLvlSel").onchange=(e)=>{training.level=e.target.value;saveTraining();renderTraining();};
+  if(el("trPlaceSel"))el("trPlaceSel").onchange=(e)=>{training.place=e.target.value;saveTraining();renderTraining();};
+  if(el("trSplitSel"))el("trSplitSel").onchange=(e)=>{training.split=e.target.value;trDayIdx=0;saveTraining();renderTraining();};
+  if(el("trDateIn"))el("trDateIn").onchange=(e)=>{if(e.target.value){trainDate=e.target.value;trDayIdx=-1;renderTraining();}};
+  if(el("trDateTodayBtn"))el("trDateTodayBtn").onclick=()=>{trainDate=todayStr();trDayIdx=-1;renderTraining();};
+
   body.querySelectorAll("[data-trex]").forEach(c=>c.onchange=()=>{const [dk,ei,cnt,spKey]=c.dataset.trex.split("|");toggleTrainEx(dk,+ei,+cnt,spKey);});
-  body.querySelectorAll("[data-trdate]").forEach(b=>b.onclick=()=>{trainDate=b.dataset.trdate;renderTraining();});
+  body.querySelectorAll("[data-trkg]").forEach(inp=>{
+    const ei=+inp.dataset.trkg,ex=exs[ei];if(!ex)return;
+    const sch=workoutScheme(ei,ex);
+    inp.addEventListener("input",()=>updateExPerf(activeDayKey,ei,exs.length,sp,ex[0],sch.sets,"kg",inp.value,exs));
+  });
+  body.querySelectorAll("[data-trrep]").forEach(inp=>{
+    const ei=+inp.dataset.trrep,ex=exs[ei];if(!ex)return;
+    const sch=workoutScheme(ei,ex);
+    inp.addEventListener("input",()=>updateExPerf(activeDayKey,ei,exs.length,sp,ex[0],sch.sets,"reps",inp.value,exs));
+  });
+  body.querySelectorAll("[data-trcopy]").forEach(b=>b.onclick=()=>{
+    const [eiStr,kgStr,repStr]=b.dataset.trcopy.split("|");
+    const ei=+eiStr,ex=exs[ei];if(!ex)return;
+    const sch=workoutScheme(ei,ex);
+    const rec=ensureTrainRec(activeDayKey,exs.length,sp);
+    rec.logs[ei]={kg:r1(Number(kgStr)||0),reps:Math.round(Number(repStr)||0),sets:sch.sets,name:ex[0]};
+    rec.done[ei]=true;
+    trainLog[trainDate].u=Date.now();
+    saveTrainLog();renderTraining();
+  });
 }
 function setupTraining(){
-  /* Dugmad u meniju/hubu pozivaju renderTraining + openModal('trModal') */
+  const card=document.getElementById("trainHomeCard");
+  if(card){
+    card.onclick=()=>{renderTraining();openModal("trModal");};
+    card.onkeydown=(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();renderTraining();openModal("trModal");}};
+  }
+  renderTrainHomeCard();
 }
 
 /* =================== RECEPTI =================== */
@@ -2813,6 +3316,7 @@ function setLang(l){
   lang=l;localStorage.setItem("nb_lang",l);
   applyI18n();renderCatOptions();renderMealPills();renderPrepChips();renderPickerList();renderPickerSelected();refresh();setupFab();
   if(!document.getElementById("settingsModal").classList.contains("hidden"))renderSettings();
+  if(!document.getElementById("trModal").classList.contains("hidden"))renderTraining();
   if(!document.getElementById("paywall").classList.contains("hidden"))renderPaywall();
   if(typeof renderOnboard==="function"&&document.getElementById("onboard")&&!document.getElementById("onboard").classList.contains("hidden"))renderOnboard();
 }
@@ -3132,7 +3636,7 @@ function mergeIntoLocal(cloud,firstSync){
     });
     lsSave(WATER_KEY,water);
   }
-  if(cloud.training&&typeof cloud.training==="object"&&firstSync){training=cloud.training;lsSave(TRAIN_KEY,training);}
+  if(cloud.training&&typeof cloud.training==="object"&&(firstSync||Number(cloud.training.u||0)>Number(training.u||0))){training=normalizeTraining(cloud.training);lsSave(TRAIN_KEY,training);}
   if(cloud.trainLog&&typeof cloud.trainLog==="object"){
     Object.keys(cloud.trainLog).forEach(d=>{
       const ct=cloud.trainLog[d],lt=trainLog[d];
@@ -3743,7 +4247,7 @@ function setupBackup(){
         if(Array.isArray(d.customFoods)){lsSave(CUSTOM_KEY,d.customFoods);customFoods=d.customFoods.map(x=>normFoodObj(x)).filter(Boolean);}
         if(d.logs){lsSave(LOGS_KEY,d.logs);logs=loadLogs();}
         if(d.water){lsSave(WATER_KEY,d.water);water=loadWater();}
-        if(d.training){lsSave(TRAIN_KEY,d.training);training=d.training;}
+        if(d.training){training=normalizeTraining(d.training);lsSave(TRAIN_KEY,training);}
         if(d.trainLog){lsSave(TRAINLOG_KEY,d.trainLog);trainLog=d.trainLog;}
         fillProfileInputs();refresh();toast(t("backupOk"));
       }catch(err){toast(t("backupBad"));}
@@ -3868,7 +4372,7 @@ async function handleStripeReturn(){
 }
 
 /* =================== REFRESH & INIT =================== */
-function refresh(){renderDate();renderTargets();renderDashboard();renderLog();updateSaveLine();refreshAccess();}
+function refresh(){renderDate();renderTargets();renderDashboard();renderTrainHomeCard();renderLog();updateSaveLine();refreshAccess();}
 
 function setupDateNav(){
   document.getElementById("prevDayBtn").onclick=()=>{selectedDate=addDaysStr(selectedDate,-1);refresh();};

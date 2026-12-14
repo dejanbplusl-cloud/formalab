@@ -11,9 +11,12 @@ Adresa: https://formalab3.vercel.app · Vercel projekat `formalab3` · GitHub `f
   - Firebase Authentication (e-mail prijava, registracija i nadogradnja gosta na e-mail račun, reset lozinke, Google prijava sa popup/redirect podrškom, gostujući režim).
   - Cloud Firestore sinhronizacija (`users/{uid}`, `users/{uid}/days/{YYYY-MM-DD}`, `globalFoods`, privatne licence/proba) + offline keš (`enablePersistence`).
   - Admin konzola u „Moj profil“ (za `ADMIN_UID` preko `/api/vouchers` i `/api/foods`): kreiranje i brisanje gutscheina, pregled korisnika i dodjela/ukidanje pristupa, odobravanje/odbijanje zahtjeva za bazu namirnica.
-- **Plan treninga i dnevnik treninga**:
-  - `renderTraining()`, `WK_OPTIONS`, `WK_SPLITS`, `WK_EX` (teretana i kod kuće za sve splitove i 1–6 dana sedmično), `toggleTrainEx()`.
-  - Kvačice po vježbi i datumu (`nb_trainlog_v1`), prikaz urađeno `a/b`, lista zadnjih 12 urađenih treninga, sinhronizovano u oblak.
+- **Plan treninga, 3-mjesečni program za masu i praćenje kilaža (`kg`)**:
+  - Kartica na početnoj `#trainHomeCard` (`renderTrainHomeCard()`) sa 7-dnevnom trakom (`P U S Č P S N`), napretkom dana/sedmice i 1-klik ulazom.
+  - Izbor fokusa u `renderTraining()`: **Maksimalna mišićna masa (3 mjeseca / 12 sedmica)** (`training.focus === "mass3m"`) ili **Uravnoteženi trening**.
+  - 3-mjesečni ciklus (`cycleInfo()`): Mjesec 1 (Sedm. 1–4 Baza/tehnika, RIR 2), Mjesec 2 (Sedm. 5–8 Progresivno opterećenje, RIR 1–2), Mjesec 3 (Sedm. 9–12 Maksimalni rast, RIR 0–1) — volumen serija (`workoutScheme()`) automatski se prilagođava fazi i iskustvu, uz upozorenje i 1-klik dugme za **Suficit +300 kcal** u profilu ako cilj još nije na masi.
+  - Unos podignutih kila (`kg`) i ponavljanja (`pon.`) uz svaku vježbu bez zatvaranja tastature (`updateExPerf()`), čuvanje u `trainLog[date].items[].logs[]`, prikaz zadnje kilaže (`Zadnje: X kg × Y`) s 1-klik ponavljanjem, automatsko poređenje (`↑ +kg`) i savjet za povećanje težine kad se dohvati gornja granica ponavljanja.
+  - Tab **Napredak i kg** (`trTab === "progress"`, `exProgressMap()`): ukupni treninzi, podignuti volumen (`kg`), praćenje tjelesne težine (`training.wLog`, ažurira i `profile.weight`), napredak po svakoj vježbi (`Početak → Sada`, rekord `PR`, zadnji treninzi s grafičkom trakom) i historija treninga. Sve se čuva u `nb_training_v1` / `nb_trainlog_v1` i sinhronizuje u oblak. Tekstovi u `UI28` (bs/de/en).
 - **Open Food Facts kao dodatni izvor**:
   - Pretraga lokalne baze (`pickerSearch`) radi dok korisnik kuca — Open Food Facts se **ne poziva** na svako slovo.
   - Posebno narandžasto dugme **„Traži u Open Food Facts“** (`offSearch()`) + skeniranje barkoda kamerom (`offScan()`, gdje preglednik podržava `BarcodeDetector`) + direktna provjera barkoda (`offLookup()`).
