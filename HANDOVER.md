@@ -48,9 +48,13 @@ Sačuvana je puna kompatibilnost sa postojećim ključevima:
   - Početni pregled (`#pregled`): Kalorije pune širine + 3 makroa (`P`, `UH`, `M`) u jednom redu (`grid-cols-3`) na telefonu, pa je cijeli dnevni pregled vidljiv na prvom ekranu bez skrolovanja.
   - Pretraga hrane: Open Food Facts dugme i Skeniraj dugme stoje jedno uz drugo ispod polja pretrage; veće dodirne površine (`min-h-[54px]` za stavke baze, `32px` dugmad za brisanje, `54px` visina donje navigacije uz praćenje aktivne sekcije `setBottomNavActive()`).
   - Kartica Voda (`grid-cols-2 sm:grid-cols-4`, prelom u redu za ručni unos), polje za količinu (`flex-wrap`), 3-kolonske forme (`grid-cols-1 min-[360px]:grid-cols-3`), modali (`max-height:92dvh`, `-webkit-overflow-scrolling:touch`, ručka na vrhu na mobitelu) i automatsko sakrivanje `+` dugmeta kad je otvorena tastatura (`body.kbd`).
+- **Pametno Back dugme na telefonu (`setupBackNav()`, `handleBackPress()`, `modalStack`, `UI27`)**:
+  - Back unutar prostora zatvara samo taj aktivni sloj po redu: kružni `+` meni → bočni meni → kamera skener → najgornji otvoreni prozor (npr. detalj recepta zatvara se natrag na listu recepata) ili korak unazad u startnom podešavanju (`4/4 → 1/4`) → Open Food Facts rezultati → povratak iz `Unos`/`Dnevnik` natrag na `Početnu`.
+  - Na **Početnoj** (ili zaključanom / 1. koraku): prvi Back prikazuje poruku *„Klikni još jednom ukoliko želiš izaći iz aplikacije.“* (`backExitAsk`, bs/de/en), a drugi Back unutar 2,5 sekunde izlazi iz aplikacije.
+  - Linkovi u donjoj traci (`#pregled`, `#unos`, `#dnevnik`) i logo koriste `goToSection()` bez gomilanja hash-a u historiji preglednika; historija se naoružava na prvi dodir korisnika radi Chrome Android kompatibilnosti.
 
 ## Otvoreno / sljedeći koraci (Vercel + GitHub opcija A)
 1. Commit `index.html` i `HANDOVER.md` na granu `main` u repozitoriju `dejanbplusl-cloud/formalab` → Vercel automatski objavljuje na `https://formalab3.vercel.app`.
 2. Provjeriti na Vercelu jesu li postavljene varijable `STRIPE_SECRET_KEY` i `LICENSE_SECRET` (pa Redeploy).
 3. Provjeriti u Firebase konzoli jesu li objavljena `firestore.rules` pravila i autorizovane domene (`formalab3.vercel.app`).
-4. Testirati na telefonu: start 1/4–4/4 (izbor jezika → podaci → cilj → obavezno gost 10 dana ili račun), dugme „Instaliraj“ na iPhoneu i Androidu, odsustvo lijevog-desnog pomjeranja, izbor deficita/suficita, plan treninga i Open Food Facts pretragu na dugme.
+4. Testirati na telefonu: Back dugme u modalima (npr. Recepti → detalj recepta → Back → Back), bočnom meniju, Unosu/Dnevniku i dvostruki Back na Početnoj; start 1/4–4/4, dugme „Instaliraj“, odsustvo lijevog-desnog pomjeranja, izbor deficita/suficita, plan treninga i Open Food Facts pretragu na dugme.

@@ -1141,6 +1141,11 @@ guideHtml4:["<b>Napomena:</b> Sve vrijednosti su približne, a planovi ishrane, 
 };
 Object.keys(UI26).forEach(k=>{TR[k]=[UI26[k][0],UI26[k][1]];TR_EN[k]=UI26[k][2];});
 
+const UI27={
+backExitAsk:["Klikni još jednom ukoliko želiš izaći iz aplikacije.","Tippe noch einmal auf Zurück, um die App zu beenden.","Press Back again to exit the app."]
+};
+Object.keys(UI27).forEach(k=>{TR[k]=[UI27[k][0],UI27[k][1]];TR_EN[k]=UI27[k][2];});
+
 function detectInitialLang(){
   const saved=localStorage.getItem("nb_lang");
   if(saved&&["bs","de","en"].includes(saved))return saved;
@@ -1351,12 +1356,49 @@ function toast(msg,ms){
   while(w.children.length>3)w.firstElementChild.remove();
   setTimeout(()=>{el.style.opacity="0";el.style.transition="opacity .25s";setTimeout(()=>el.remove(),260);},ms||2800);
 }
+let modalStack=[],backDepth=0,exitArmedUntil=0,exitingApp=false,userInteracted=false,navSpace="home",returningHomeUntil=0;
+function isElVisible(id){const el=document.getElementById(id);return !!(el&&!el.classList.contains("hidden"));}
+function neededBackDepth(){
+  let n=1;
+  const active=modalStack.filter(id=>isElVisible(id));
+  active.forEach(id=>{n+=(id==="onboard")?obStep:1;});
+  if(isElVisible("sideMenu"))n++;
+  if(isElVisible("fabList"))n++;
+  if(isElVisible("offScanBox"))n++;
+  if(isElVisible("offBox"))n++;
+  if(navSpace!=="home")n++;
+  return n;
+}
+function syncBackDepth(fromGesture){
+  if(exitingApp)return;
+  if(fromGesture)userInteracted=true;
+  if(!userInteracted)return;
+  const need=neededBackDepth();
+  while(backDepth<need){
+    backDepth++;
+    try{history.pushState({fl:"ui",d:backDepth},"");}catch(e){break;}
+  }
+}
 function syncBodyLock(){
-  const any=!!document.querySelector(".modal-root:not(.hidden)")||(document.getElementById("sideMenu")&&!document.getElementById("sideMenu").classList.contains("hidden"));
+  const any=!!document.querySelector(".modal-root:not(.hidden)")||isElVisible("sideMenu");
   document.body.style.overflow=any?"hidden":"";
 }
-function openModal(id){const el=document.getElementById(id);if(!el)return;el.classList.remove("hidden");syncBodyLock();}
-function closeModal(id){const el=document.getElementById(id);if(!el)return;el.classList.add("hidden");syncBodyLock();}
+function openModal(id){
+  const el=document.getElementById(id);if(!el)return;
+  modalStack=modalStack.filter(x=>x!==id);
+  modalStack.push(id);
+  el.style.zIndex=String(85+modalStack.length);
+  el.classList.remove("hidden");
+  syncBodyLock();
+  syncBackDepth(false);
+}
+function closeModal(id){
+  const el=document.getElementById(id);if(!el)return;
+  modalStack=modalStack.filter(x=>x!==id);
+  el.classList.add("hidden");
+  el.style.zIndex="";
+  syncBodyLock();
+}
 
 /* =================== STANJE PODATAKA =================== */
 let selectedDate=todayStr();
@@ -1925,6 +1967,7 @@ function offRender(list,skipped){
   });
 }
 async function offLookup(code){
+  syncBackDepth(true);
   offMsg("offWait");
   try{
     const j=await offFetch(`${OFF_API}/api/v2/product/${encodeURIComponent(code)}.json?fields=${OFF_FIELDS}`);
@@ -1935,6 +1978,7 @@ async function offLookup(code){
 }
 async function offSearch(qRaw){
   const q=String(qRaw!=null?qRaw:(document.getElementById("pickerSearch")?document.getElementById("pickerSearch").value:"")).trim();
+  syncBackDepth(true);
   if(!q){offMsg("offEmpty");return;}
   if(/^\d{8,14}$/.test(q)){await offLookup(q);return;}
   offMsg("offWait");
@@ -1959,6 +2003,7 @@ async function offScan(){
     const det=new window.BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128"]});
     offStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
     vid.srcObject=offStream;await vid.play();box.classList.remove("hidden");
+    syncBackDepth(true);
     if(st)st.textContent=t("scanning");
     const loop=async()=>{
       if(!offStream)return;
@@ -2679,8 +2724,8 @@ function openSideMenu(){
   const sm=document.getElementById("sideMenu"),links=document.getElementById("sideLinks");if(!sm||!links)return;
   const groups=[
     [t("grpDaily"),[
-      [t("addFoodMenu"),"menuAdd",()=>document.getElementById("pickerSec").scrollIntoView({behavior:"smooth"}),"+"],
-      [t("navLog"),"menuLog",()=>document.getElementById("dnevnik").scrollIntoView({behavior:"smooth"}),"≡"],
+      [t("addFoodMenu"),"menuAdd",()=>goToSection("unos","pickerSec"),"+"],
+      [t("navLog"),"menuLog",()=>goToSection("dnevnik"),"≡"],
       [t("menuToday"),"menuToday",()=>openTodayPlan(),"✦"]
     ]],
     [t("grpPlan"),[
@@ -2707,7 +2752,7 @@ function openSideMenu(){
       ${arr.map(([lbl,,fn,ico])=>{const idx=acts.push(fn)-1;return `<button type="button" data-sm="${idx}" class="w-full flex items-center justify-between gap-3 rounded-2xl border border-slate-200/70 dark:border-white/10 px-3.5 py-2.5 text-sm font-bold hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer"><span class="flex items-center gap-2.5"><span class="text-emerald-600 font-black w-4 text-center">${ico}</span><span>${escapeHtml(lbl)}</span></span><span class="text-slate-400">›</span></button>`;}).join("")}
     </div>`).join("");
   links.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{closeSideMenu();setTimeout(()=>acts[+b.dataset.sm](),100);});
-  sm.classList.remove("hidden");syncBodyLock();
+  sm.classList.remove("hidden");syncBodyLock();syncBackDepth(true);
 }
 function closeSideMenu(){const sm=document.getElementById("sideMenu");if(sm)sm.classList.add("hidden");syncBodyLock();}
 function setBottomNavActive(key){
@@ -2718,6 +2763,20 @@ function setBottomNavActive(key){
     (active?ON:OFF).split(" ").forEach(c=>a.classList.add(c));
   });
 }
+function goToSection(key,targetId){
+  if(key==="pregled"){
+    navSpace="home";
+    returningHomeUntil=Date.now()+650;
+    setBottomNavActive("pregled");
+    try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}
+    return;
+  }
+  navSpace=key;
+  setBottomNavActive(key);
+  const el=document.getElementById(targetId||key);
+  if(el)el.scrollIntoView({behavior:"smooth"});
+  syncBackDepth(true);
+}
 function setupMenu(){
   document.getElementById("menuBtn").onclick=openSideMenu;
   document.getElementById("menuClose").onclick=closeSideMenu;
@@ -2725,11 +2784,17 @@ function setupMenu(){
   document.getElementById("navDbBtn").onclick=()=>{renderFoodGrid();openModal("dbModal");};
   document.getElementById("navMoreBtn").onclick=openSideMenu;
   document.getElementById("openHub").onclick=openHub;
-  document.querySelectorAll("#bottomNav [data-bnav]").forEach(a=>a.addEventListener("click",()=>setBottomNavActive(a.dataset.bnav)));
+  const logo=document.querySelector('header a[href="#pregled"]');
+  if(logo)logo.addEventListener("click",(e)=>{e.preventDefault();goToSection("pregled");});
+  document.querySelectorAll("#bottomNav [data-bnav]").forEach(a=>a.addEventListener("click",(e)=>{e.preventDefault();goToSection(a.dataset.bnav);}));
   if("IntersectionObserver" in window){
     const obs=new IntersectionObserver((entries)=>{
+      if(Date.now()<returningHomeUntil)return;
       const vis=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
-      if(vis&&vis.target&&vis.target.id)setBottomNavActive(vis.target.id);
+      if(vis&&vis.target&&vis.target.id){
+        setBottomNavActive(vis.target.id);
+        navSpace=vis.target.id==="pregled"?"home":vis.target.id;
+      }
     },{rootMargin:"-30% 0px -50% 0px",threshold:[0.1,0.4]});
     ["pregled","unos","dnevnik"].forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
   }
@@ -2781,11 +2846,17 @@ function openGuide(){
   openModal("guideModal");
 }
 
+function closeFabMenu(){
+  const list=document.getElementById("fabList"),bd=document.getElementById("fabBackdrop"),icon=document.getElementById("fabIcon");
+  if(list){list.classList.add("hidden");list.classList.remove("flex");}
+  if(bd)bd.classList.add("hidden");
+  if(icon)icon.style.transform="";
+}
 function setupFab(){
   const list=document.getElementById("fabList"),btn=document.getElementById("fabBtn"),bd=document.getElementById("fabBackdrop"),icon=document.getElementById("fabIcon");
   if(!list||!btn)return;
   const actions=[
-    [t("fabAddFood"),()=>document.getElementById("unos").scrollIntoView({behavior:"smooth"})],
+    [t("fabAddFood"),()=>goToSection("unos")],
     [t("menuToday"),()=>openTodayPlan()],
     [t("menuTraining"),()=>{renderTraining();openModal("trModal");}],
     [t("menuRecipes"),()=>{renderRecipes();openModal("rcModal");}],
@@ -2793,11 +2864,10 @@ function setupFab(){
   ];
   if(!isStandalone())actions.push([t("installBtn"),()=>openInstallModal()]);
   list.innerHTML=actions.map(([lbl],i)=>`<button type="button" data-fab="${i}" class="px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 shadow-lg text-xs font-extrabold cursor-pointer">${escapeHtml(lbl)}</button>`).join("");
-  const close=()=>{list.classList.add("hidden");list.classList.remove("flex");bd.classList.add("hidden");icon.style.transform="";};
-  const open=()=>{list.classList.remove("hidden");list.classList.add("flex");bd.classList.remove("hidden");icon.style.transform="rotate(45deg)";};
-  btn.onclick=()=>list.classList.contains("hidden")?open():close();
-  bd.onclick=close;
-  list.querySelectorAll("[data-fab]").forEach(b=>b.onclick=()=>{close();actions[+b.dataset.fab][1]();});
+  const open=()=>{list.classList.remove("hidden");list.classList.add("flex");bd.classList.remove("hidden");icon.style.transform="rotate(45deg)";syncBackDepth(true);};
+  btn.onclick=()=>list.classList.contains("hidden")?open():closeFabMenu();
+  bd.onclick=closeFabMenu;
+  list.querySelectorAll("[data-fab]").forEach(b=>b.onclick=()=>{closeFabMenu();actions[+b.dataset.fab][1]();});
 }
 
 function applyI18n(){
@@ -3438,7 +3508,7 @@ function renderOnboard(){
       </div>`;
     bindTop();
     body.querySelectorAll("[data-oblang]").forEach(b=>b.onclick=()=>setLang(b.dataset.oblang));
-    document.getElementById("obLangNext").onclick=()=>{localStorage.setItem("nb_lang",lang);obStep=1;renderOnboard();};
+    document.getElementById("obLangNext").onclick=()=>{localStorage.setItem("nb_lang",lang);obStep=1;syncBackDepth(true);renderOnboard();};
     return;
   }
 
@@ -3499,7 +3569,7 @@ function renderOnboard(){
     document.getElementById("obSexF").onclick=()=>{readStep1();profile.sex="f";renderOnboard();};
     updateMetab();
     document.getElementById("obBack1").onclick=()=>{readStep1();obStep=0;renderOnboard();};
-    document.getElementById("obNext1").onclick=()=>{readStep1();obStep=2;renderOnboard();};
+    document.getElementById("obNext1").onclick=()=>{readStep1();obStep=2;syncBackDepth(true);renderOnboard();};
     return;
   }
 
@@ -3613,7 +3683,7 @@ function renderOnboard(){
     }
     refreshObGoalUI();
     document.getElementById("obBack2").onclick=()=>{obStep=1;renderOnboard();};
-    document.getElementById("obNext2").onclick=()=>{fillProfileInputs();refresh();obStep=3;renderOnboard();};
+    document.getElementById("obNext2").onclick=()=>{fillProfileInputs();refresh();obStep=3;syncBackDepth(true);renderOnboard();};
     return;
   }
 
@@ -3793,7 +3863,7 @@ async function handleStripeReturn(){
       const j=await r.json();
       if(j&&j.ok){grantUnlock(j.token,j.exp,j.plan);toast(t("accessUnlocked"));}
     }catch(e){}
-    history.replaceState(null,"",location.pathname);
+    history.replaceState(history.state||{fl:"root",d:0},"",location.pathname);
   }
 }
 
@@ -3814,8 +3884,10 @@ function setupModals(){
   });
   document.addEventListener("keydown",(e)=>{
     if(e.key==="Escape"){
-      document.querySelectorAll(".modal-root:not(.hidden)").forEach(m=>{if(m.id!=="onboard")closeModal(m.id);});
+      closeFabMenu();
       closeSideMenu();
+      const open=modalStack.filter(id=>isElVisible(id)&&id!=="onboard");
+      if(open.length)closeModal(open[open.length-1]);
     }
   });
   const tb=document.getElementById("trialBanner");if(tb)tb.onclick=openAccount;
@@ -3824,9 +3896,91 @@ function setupModals(){
   document.addEventListener("focusout",()=>{setTimeout(()=>{const a=document.activeElement;if(!a||!/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))document.body.classList.remove("kbd");},120);});
 }
 
+function handleBackPress(e){
+  if(exitingApp)return;
+  if(e&&e.state&&typeof e.state.d==="number")backDepth=Math.max(0,e.state.d);
+  else backDepth=Math.max(0,backDepth-1);
+
+  const ensureHomeGuard=()=>{
+    if(backDepth<1){
+      backDepth=1;
+      try{history.pushState({fl:"guard",d:1},"");}catch(err){}
+    }
+  };
+
+  /* 1) Kružni + meni */
+  if(isElVisible("fabList")){closeFabMenu();exitArmedUntil=0;ensureHomeGuard();return;}
+  /* 2) Bočni meni */
+  if(isElVisible("sideMenu")){closeSideMenu();exitArmedUntil=0;ensureHomeGuard();return;}
+  /* 3) Kamera skener barkoda */
+  if(isElVisible("offScanBox")){offStopScan();exitArmedUntil=0;ensureHomeGuard();return;}
+
+  /* 4) Otvoreni prozori (uvijek zatvori samo najgornji, npr. detalj recepta -> recepti) */
+  modalStack=modalStack.filter(id=>isElVisible(id));
+  document.querySelectorAll(".modal-root:not(.hidden)").forEach(m=>{if(m.id&&!modalStack.includes(m.id))modalStack.push(m.id);});
+  if(modalStack.length){
+    const topId=modalStack[modalStack.length-1];
+    if(topId==="onboard"){
+      if(obStep>0){obStep--;renderOnboard();exitArmedUntil=0;ensureHomeGuard();return;}
+      /* Na 1. koraku starta: ne preskači ga, pitaj za izlaz iz aplikacije */
+    }else{
+      closeModal(topId);exitArmedUntil=0;ensureHomeGuard();return;
+    }
+  }
+
+  /* 5) Rezultati Open Food Facts ako su otvoreni (na glavnom ekranu) */
+  if(!document.body.classList.contains("locked")&&isElVisible("offBox")){
+    document.getElementById("offBox").classList.add("hidden");
+    exitArmedUntil=0;ensureHomeGuard();return;
+  }
+
+  /* 6) Ako je korisnik niže u Unosu ili Dnevniku: vrati ga na Početnu */
+  if(!document.body.classList.contains("locked")&&!modalStack.length){
+    const unosEl=document.getElementById("unos");
+    const pastHome=Date.now()>returningHomeUntil&&(navSpace!=="home"||(unosEl&&unosEl.getBoundingClientRect().top<=140));
+    if(pastHome){
+      goToSection("pregled");
+      exitArmedUntil=0;ensureHomeGuard();return;
+    }
+  }
+
+  /* 7) Na Početnoj (ili koraku 0 / zaključanom ekranu): traži drugi Back za izlaz */
+  if(Date.now()<exitArmedUntil){
+    exitingApp=true;
+    exitArmedUntil=0;
+    const stepsBack=backDepth+1;
+    try{history.go(-stepsBack);}catch(err){try{history.back();}catch(e2){}}
+    setTimeout(()=>{
+      exitingApp=false;
+      backDepth=(history.state&&typeof history.state.d==="number")?history.state.d:0;
+    },450);
+    return;
+  }
+  exitArmedUntil=Date.now()+2500;
+  toast(t("backExitAsk"),2400);
+  ensureHomeGuard();
+}
+
+function setupBackNav(){
+  try{
+    if(!history.state||typeof history.state.d!=="number"){
+      history.replaceState({fl:"root",d:0},"");
+      backDepth=0;
+    }else{
+      backDepth=Math.max(0,history.state.d);
+    }
+  }catch(e){}
+  const arm=()=>{syncBackDepth(true);};
+  document.addEventListener("pointerdown",arm,{capture:true,passive:true});
+  document.addEventListener("touchstart",arm,{capture:true,passive:true});
+  document.addEventListener("keydown",arm,{capture:true,passive:true});
+  window.addEventListener("popstate",handleBackPress);
+}
+
 document.addEventListener("DOMContentLoaded",()=>{
   setTheme(getTheme());
   applyI18n();
+  setupBackNav();
   setupDateNav();
   setupModals();
   setupProfile();
