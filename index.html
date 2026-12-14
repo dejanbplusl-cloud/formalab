@@ -29,6 +29,12 @@
   input[type=range]{accent-color:#10b981}
   .ring-anim{transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)}
   .bar-anim{transition:width .7s cubic-bezier(.22,1,.36,1)}
+  /* Traka napretka: uvijek vidljiva, čak i na 0 %, sa oznakom cilja na kraju */
+  .bar-track{position:relative;height:10px;border-radius:999px;background:#e2e8f0;box-shadow:inset 0 0 0 1px #cbd5e1;overflow:hidden}
+  .bar-track::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;background:#475569;opacity:.7}
+  .dark .bar-track{background:rgba(148,163,184,.22);box-shadow:inset 0 0 0 1px rgba(148,163,184,.4)}
+  .dark .bar-track::after{background:#e2e8f0;opacity:.8}
+  header .w-8 svg{width:16px;height:16px}
   .card-hover{transition:transform .18s ease,box-shadow .18s ease}
   @media(hover:hover){.card-hover:hover{transform:translateY(-2px)}}
   .fade-in{animation:fadeIn .35s ease both}
@@ -45,13 +51,22 @@
   .line-clamp-1{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   input[type="date"]{color-scheme:light}
   .dark input[type="date"]{color-scheme:dark}
-  @media(max-width:640px){input,select,textarea{font-size:16px !important}main{padding-bottom:110px !important}}
+  @media(max-width:640px){input,select,textarea{font-size:16px !important}}
+  /* Prostor za plutajuće + dugme i donju navigaciju, na svim ekranima */
+  main{padding-bottom:calc(128px + env(safe-area-inset-bottom)) !important}
+  /* + dugme se sakriva dok je otvoren prozor, meni, ekran za plan ili tastatura */
+  body:has(.modal-root:not(.hidden)) #fabWrap{display:none !important}
+  body:has(#customModal:not(.hidden)) #fabWrap{display:none !important}
+  body:has(#paywall:not(.hidden)) #fabWrap{display:none !important}
+  body:has(#onboard:not(.hidden)) #fabWrap{display:none !important}
+  body:has(#sideMenu:not(.hidden)) #fabWrap{display:none !important}
+  body.kbd #fabWrap{display:none !important}
   .bottomnav{padding-bottom:env(safe-area-inset-bottom)}
   body{padding-bottom:env(safe-area-inset-bottom)}
   details>summary{list-style:none;cursor:pointer}
   .modal-root{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.55);backdrop-filter:blur(4px)}
   .modal-root.hidden{display:none !important}
-  .modal-panel{width:100%;max-height:92vh;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;padding:20px;position:relative;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+  .modal-panel{width:100%;max-height:92vh;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;padding:20px 20px calc(44px + env(safe-area-inset-bottom));position:relative;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
   .dark .modal-panel{background:#111927;border:1px solid rgba(255,255,255,.1)}
   .modal-x{min-width:40px;min-height:40px;border-radius:12px;background:#f1f5f9;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:auto}
   .dark .modal-x{background:rgba(255,255,255,.06)}
@@ -70,18 +85,18 @@
 
 <!-- HEADER -->
 <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#080d15]/90 backdrop-blur-xl">
-  <div class="max-w-7xl mx-auto px-3 sm:px-4 pt-3 pb-2 flex flex-wrap items-center gap-2 sm:gap-3">
+  <div class="max-w-7xl mx-auto px-3 sm:px-4 pt-2 pb-1.5 flex flex-wrap items-center gap-2 sm:gap-3">
     <button id="menuBtn" type="button" aria-label="Menu" class="min-w-[44px] w-11 h-11 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center active:scale-95 transition">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <div class="flex items-center gap-2.5 mr-auto">
-      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-md shadow-emerald-500/25 shrink-0">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3A9 9 0 1 1 3 12"/><path d="M9 16V8h6"/><path d="M9 12h4.5"/></svg>
       </div>
       <div>
         <div class="font-black text-[17px] leading-none tracking-tight">Forma<span class="text-emerald-500">Lab</span></div>
-        <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 flex items-center gap-1.5">
-          <span id="saveDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+        <div class="text-[10px] text-slate-400 dark:text-slate-500 font-medium mt-0 flex items-center gap-1">
+          <span id="saveDot" class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 opacity-80"></span>
           <span id="saveText" data-i18n="appSub">Sačuvano lokalno</span>
         </div>
       </div>
@@ -103,21 +118,20 @@
       <button id="shareBtn" data-i18n="share" class="hidden sm:flex h-11 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-[13px] font-bold items-center gap-1.5 transition shadow-lg shadow-emerald-500/25 active:scale-95">Podijeli</button>
     </div>
     <!-- DATE SWITCHER -->
-    <div class="flex items-center gap-1 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-1.5 order-3 w-full sm:w-auto sm:order-2 sm:ml-auto justify-center">
-      <button id="datePrev" data-i18n-title="prevDay" class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl hover:bg-white dark:hover:bg-white/10 flex items-center justify-center font-bold transition active:scale-95">
+    <div class="flex items-center gap-1 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-1 order-3 w-full sm:w-auto sm:order-2 sm:ml-auto justify-center">
+      <button id="datePrev" data-i18n-title="prevDay" class="min-w-[40px] min-h-[40px] w-10 h-10 rounded-xl hover:bg-white dark:hover:bg-white/10 flex items-center justify-center font-bold transition active:scale-95">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
-      <div class="text-center px-1 min-w-[150px] flex-1 sm:flex-none">
-        <div id="dateLabel" class="font-bold text-[15px] leading-tight">Danas</div>
-        <div class="flex items-center justify-center gap-1.5 mt-0.5">
-          <span id="dateBadge" class="text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-white px-2 py-0.5 rounded-full">Danas</span>
-          <input type="date" id="dateInput" class="text-[12px] bg-transparent text-slate-500 dark:text-slate-400 outline-none cursor-pointer min-h-[32px]">
+      <div class="relative text-center px-1 min-w-[140px] flex-1 sm:flex-none">
+        <div class="flex items-center justify-center gap-1.5">
+          <span id="dateLabel" class="font-bold text-[14px] leading-tight whitespace-nowrap">Danas</span>
+          <span id="dateBadge" class="text-[9px] font-bold uppercase tracking-wider bg-emerald-500 text-white px-1.5 py-0.5 rounded-full">Danas</span>
         </div>
-      </div>
-      <button id="dateNext" data-i18n-title="nextDay" class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl hover:bg-white dark:hover:bg-white/10 flex items-center justify-center font-bold transition active:scale-95">
+        <input type="date" id="dateInput" aria-label="Datum" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+      <button id="dateNext" data-i18n-title="nextDay" class="min-w-[40px] min-h-[40px] w-10 h-10 rounded-xl hover:bg-white dark:hover:bg-white/10 flex items-center justify-center font-bold transition active:scale-95">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
       </button>
-      <button id="dateTodayBtn" data-i18n="today" class="text-[12px] font-bold px-3 min-h-[44px] rounded-xl bg-slate-800 dark:bg-white text-white dark:text-slate-900 active:scale-95 transition">Danas</button>
+      <button id="dateTodayBtn" data-i18n="today" class="text-[12px] font-bold px-3 min-h-[40px] rounded-xl bg-slate-800 dark:bg-white text-white dark:text-slate-900 active:scale-95 transition">Danas</button>
     </div>
   </div>
   <div class="max-w-7xl mx-auto px-3 sm:px-4 pb-2.5 hidden sm:flex gap-2 overflow-x-auto text-[13px] font-bold" id="subNav">
@@ -173,7 +187,7 @@
         </div>
         <div data-i18n="protein" class="font-extrabold text-[13px] sm:text-sm">Proteini</div>
         <div class="flex items-baseline gap-1 mb-2"><span id="protEaten" class="font-black text-xl sm:text-3xl">0</span><span class="text-slate-400 font-bold text-[11px] sm:text-sm">/ <span id="protTarget">—</span>g</span></div>
-        <div class="h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden"><div id="protBar" class="bar-anim h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500" style="width:0%"></div></div>
+        <div class="bar-track"><div id="protBar" class="bar-anim h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500" style="width:0%"></div></div>
         <div id="protLeft" class="mt-2 text-[11px] sm:text-[12px] font-bold text-slate-500 dark:text-slate-400 leading-snug">—</div>
       </div>
       <div class="bg-white dark:bg-[#111927] rounded-3xl border border-slate-200 dark:border-white/10 p-3 sm:p-5 shadow-sm">
@@ -183,7 +197,7 @@
         </div>
         <div data-i18n="carbs" class="font-extrabold text-[13px] sm:text-sm">Ugljikohidr.</div>
         <div class="flex items-baseline gap-1 mb-2"><span id="carbEaten" class="font-black text-xl sm:text-3xl">0</span><span class="text-slate-400 font-bold text-[11px] sm:text-sm">/ <span id="carbTarget">—</span>g</span></div>
-        <div class="h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden"><div id="carbBar" class="bar-anim h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-500" style="width:0%"></div></div>
+        <div class="bar-track"><div id="carbBar" class="bar-anim h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-500" style="width:0%"></div></div>
         <div id="carbLeft" class="mt-2 text-[11px] sm:text-[12px] font-bold text-slate-500 dark:text-slate-400 leading-snug">—</div>
       </div>
       <div class="bg-white dark:bg-[#111927] rounded-3xl border border-slate-200 dark:border-white/10 p-3 sm:p-5 shadow-sm">
@@ -193,7 +207,7 @@
         </div>
         <div data-i18n="fat" class="font-extrabold text-[13px] sm:text-sm">Masti</div>
         <div class="flex items-baseline gap-1 mb-2"><span id="fatEaten" class="font-black text-xl sm:text-3xl">0</span><span class="text-slate-400 font-bold text-[11px] sm:text-sm">/ <span id="fatTarget">—</span>g</span></div>
-        <div class="h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden"><div id="fatBar" class="bar-anim h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500" style="width:0%"></div></div>
+        <div class="bar-track"><div id="fatBar" class="bar-anim h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500" style="width:0%"></div></div>
         <div id="fatLeft" class="mt-2 text-[11px] sm:text-[12px] font-bold text-slate-500 dark:text-slate-400 leading-snug">—</div>
       </div>
     </div>
@@ -216,6 +230,37 @@
     <span class="min-w-0 flex-1"><span data-i18n="pfOverview" class="block font-black text-[15px]">My program</span><span id="programSub" class="block text-[12px] text-slate-500 dark:text-slate-400 truncate">—</span></span>
     <span class="text-slate-400 font-black text-xl">›</span>
   </button>
+
+  <!-- VODA: kartica na početnoj -->
+  <div id="waterCard" class="mb-4 rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111927] p-4 sm:p-5 shadow-sm">
+    <div class="flex items-center gap-2 mb-2">
+      <span data-i18n="wTitle" class="text-[11px] font-extrabold uppercase tracking-widest bg-sky-500 text-white px-2.5 py-1 rounded-full">Water</span>
+      <span data-i18n="wGoal" class="text-[12px] font-bold text-slate-500 dark:text-slate-400">Recommended</span>
+      <span id="waterPct" class="ml-auto font-black text-[13px]">0%</span>
+    </div>
+    <div class="flex items-baseline gap-1.5">
+      <span id="waterNow" class="font-black text-2xl">0</span>
+      <span class="text-slate-400 font-bold text-[13px]">/ <span id="waterGoalTxt">—</span> ml</span>
+    </div>
+    <div class="bar-track mt-2"><div id="waterBar" class="bar-anim h-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-500" style="width:0%"></div></div>
+    <div id="waterBreak" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">—</div>
+    <div class="flex items-center gap-2 mt-3">
+      <span data-i18n="wTrain" class="text-[12px] font-bold whitespace-nowrap">Training today</span>
+      <select id="waterAct" class="flex-1 min-h-[44px] rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 font-bold text-[13px] outline-none"></select>
+    </div>
+    <div class="flex items-center gap-2 mt-3">
+      <input id="waterIn" type="number" min="0" step="any" inputmode="decimal" data-i18n-ph="wAddPh" placeholder="npr. 330" class="min-w-0 flex-1 min-h-[46px] rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 font-bold text-[15px] outline-none focus:ring-2 focus:ring-sky-500">
+      <select id="waterUnit" class="min-h-[46px] rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-2 font-bold text-[13px] outline-none"><option value="ml">ml</option><option value="dl">dl</option><option value="l">l</option></select>
+      <button id="waterAdd" type="button" data-i18n="wAdd" class="min-h-[46px] px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-[13px] active:scale-95 transition">Dodaj</button>
+    </div>
+    <div class="grid grid-cols-4 gap-2 mt-3">
+      <button type="button" data-wadd="150" class="min-h-[44px] rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 font-extrabold text-[12px] active:scale-95 transition">+150 ml</button>
+      <button type="button" data-wadd="250" class="min-h-[44px] rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 font-extrabold text-[12px] active:scale-95 transition">+250 ml</button>
+      <button type="button" data-wadd="500" class="min-h-[44px] rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 font-extrabold text-[12px] active:scale-95 transition">+500 ml</button>
+      <button id="waterUndo" type="button" data-i18n="wUndo" class="min-h-[44px] rounded-xl border border-slate-200 dark:border-white/10 font-extrabold text-[12px] active:scale-95 transition">Poništi</button>
+    </div>
+    <p data-i18n="wNote" class="text-[10px] text-slate-400 mt-2 leading-relaxed">Guideline based on weight, activity and training. Does not replace medical advice.</p>
+  </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 items-start">
     <div class="lg:col-span-3 space-y-4 sm:space-y-6">
@@ -267,7 +312,12 @@
           <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           <input id="pickerSearch" data-i18n-ph="searchPh" placeholder="Pretraži…" class="w-full min-h-[52px] py-3.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 pl-11 pr-4 text-[16px] sm:text-[14px] font-medium outline-none focus:ring-2 focus:ring-emerald-500 placeholder:text-slate-400">
         </div>
-        <div id="pickerList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-0.5 mt-2.5"></div>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <button id="offSearchBtn" type="button" data-i18n="offBtn" class="flex-1 min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/10 font-bold text-[12px] active:scale-95 transition">Search Open Food Facts</button>
+          <button id="offScanBtn" type="button" data-i18n="offScan" class="flex-1 min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-white/10 font-bold text-[12px] active:scale-95 transition">Scan barcode</button>
+        </div>
+        <div id="offRes" class="mt-2"></div>
+        <div id="pickerList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-0.5 mt-2.5 pb-16"></div>
         <div id="pickerSelected" class="hidden mt-3 rounded-2xl border-2 border-emerald-500/40 bg-emerald-50/60 dark:bg-emerald-500/5 p-4">
           <div class="flex flex-wrap items-start gap-2">
             <div class="mr-auto min-w-0">
@@ -300,6 +350,7 @@
                 <span id="qtyUnit" class="text-[13px] font-bold text-slate-500 whitespace-nowrap">g</span>
               </div>
               <div id="qtyPresets" class="flex flex-wrap gap-1.5 mt-2"></div>
+              <p id="basisNote" class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 leading-relaxed"></p>
             </div>
             <div class="flex flex-col justify-end">
               <div id="qtyHint" class="rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 px-3 py-3 text-[12px] font-bold text-slate-500 leading-relaxed"></div>
@@ -633,6 +684,11 @@
   <div id="hubGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
     <!-- Profil i ciljevi se otvara preko karte „Profil i ciljevi“ (openProgram) -->
 
+    <button id="openTraining" type="button" data-hub class="w-full text-left rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111927] p-4 shadow-sm flex items-center gap-3 active:scale-[.99] transition">
+      <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 text-white flex items-center justify-center shrink-0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg></span>
+      <span class="min-w-0 flex-1"><span data-i18n="trTitle" class="block font-black text-[15px]">Training plan</span><span data-i18n="trCardSub" class="block text-[12px] text-slate-500 dark:text-slate-400">Enter your days, the app suggests the best split</span></span>
+      <span class="text-slate-400 font-black text-xl">›</span>
+    </button>
     <button id="openSettings" type="button" data-hub class="w-full text-left rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111927] p-4 shadow-sm flex items-center gap-3 active:scale-[.99] transition">
       <span class="w-11 h-11 rounded-2xl bg-slate-500 text-white flex items-center justify-center shrink-0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>
       <span class="min-w-0 flex-1"><span data-i18n="setTitle" class="block font-black text-[15px]">Settings</span><span data-i18n="hubSettingsSub" class="block text-[12px] text-slate-500 dark:text-slate-400">Language, appearance, default meal and database</span></span>
@@ -656,6 +712,12 @@
 <div id="programModal" class="modal-root hidden"><div class="modal-panel wide">
   <div class="flex items-center gap-2 mb-3"><h3 data-i18n="pfOverview" class="font-black text-lg mr-auto">My program</h3><button class="modal-x" data-close="programModal">✕</button></div>
   <div id="programBody"><div id="programOverview"></div><div id="profileSlot" class="mt-5"></div></div>
+</div></div>
+
+<!-- PLAN TRENINGA: prozor -->
+<div id="trModal" class="modal-root hidden"><div class="modal-panel wide">
+  <div class="flex items-center gap-2 mb-3"><h3 data-i18n="trTitle" class="font-black text-lg mr-auto">Training plan</h3><button class="modal-x" data-close="trModal">✕</button></div>
+  <div id="trBody"></div>
 </div></div>
 
 <!-- EINSTELLUNGEN: prozor -->
@@ -682,11 +744,11 @@
 <!-- BOTTOM NAV (mobile) -->
 <nav class="bottomnav lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-xl border-t border-slate-200 dark:border-white/10">
   <div class="grid grid-cols-5 gap-1 px-2 pt-2">
-    <a href="#dashboard" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-emerald-600 dark:text-emerald-400 font-extrabold text-[10px]"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 12l9-9 9 9"/><path d="M9 21V12h6v9"/></svg><span data-i18n="navOverview">Pregled</span></a>
+    <a href="#dashboard" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-emerald-600 dark:text-emerald-400 font-extrabold text-[10px]"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 12l9-9 9 9"/><path d="M9 21V12h6v9"/></svg><span data-i18n="bnavHome">Početna</span></a>
     <a href="#unos" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 font-extrabold text-[10px]"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span data-i18n="bnavInput">Unos</span></a>
     <a href="#dnevnik" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 font-extrabold text-[10px]"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="bnavLog">Dnevnik</span></a>
     <a href="#baza" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 font-extrabold text-[10px]"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="bnavDb">Baza</span></a>
-    <a href="#profil" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 font-extrabold text-[10px]"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span data-i18n="bnavProfile">Profil</span></a>
+    <a href="#hub" class="flex flex-col items-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 font-extrabold text-[10px]"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="bnavMore">Više</span></a>
   </div>
 </nav>
 
@@ -1775,6 +1837,119 @@ fabAddFood:["Dodaj hranu","Essen hinzufügen","Add food"],
 fabQuick:["Brze opcije","Schnellaktionen","Quick actions"]
 };
 Object.keys(UI18).forEach(k=>{TR[k]=[UI18[k][0],UI18[k][1]];TR_EN[k]=UI18[k][2];});
+/* =================== TEKSTOVI ZA VODU (bs / de / en) =================== */
+const UI20={
+wTitle:["Voda","Wasser","Water"],
+wGoal:["Preporuka","Empfehlung","Recommended"],
+wTrain:["Trening danas","Training heute","Training today"],
+wNoTrain:["Bez treninga","Kein Training","No training"],
+wMin:["min","Min.","min"],
+wBase:["osnova 33 ml/kg","Basis 33 ml/kg","base 33 ml/kg"],
+wAct:["aktivnost","Aktivität","activity"],
+wSteps:["koraci","Schritte","steps"],
+wTrainAdd:["trening","Training","training"],
+wReached:["Cilj za danas je dostignut.","Tagesziel erreicht.","Daily goal reached."],
+wBaseKg:["po težini (33 ml/kg)","nach Gewicht (33 ml/kg)","by weight (33 ml/kg)"],
+wBaseKcal:["po kalorijama (1 ml/kcal)","nach Kalorien (1 ml/kcal)","by calories (1 ml/kcal)"],
+wUsed:["uzeto u obzir","verwendet","used"],
+wAddPh:["npr. 330","z. B. 330","e.g. 330"],
+wAdd:["Dodaj","Hinzufügen","Add"],
+wUndo:["Poništi","Rückgängig","Undo"],
+wBad:["Unesi ispravnu količinu (do 5 l).","Gib eine gültige Menge ein (bis 5 l).","Enter a valid amount (up to 5 l)."],
+wAdded:["Dodano: {ml} ml","Hinzugefügt: {ml} ml","Added: {ml} ml"],
+wUndone:["Zadnji unos je poništen.","Letzter Eintrag rückgängig gemacht.","Last entry undone."],
+wNone:["Nema unosa za poništiti.","Keine Einträge zum Rückgängigmachen.","No entries to undo."],
+wNote:["Preporuka je veća od 33 ml/kg i 1 ml po kcal (planirani ili stvarno pojedeni kalorije), uz aktivnost i trening. Ne zamjenjuje savjet ljekara.","Der Richtwert ist der höhere von 33 ml/kg und 1 ml pro kcal (geplante oder tatsächlich gegessene Kalorien), plus Aktivität und Training. Ersetzt keine ärztliche Beratung.","The guideline is the higher of 33 ml/kg and 1 ml per kcal (planned or eaten calories), plus activity and training. Does not replace medical advice."],
+};
+Object.keys(UI20).forEach(k=>{TR[k]=[UI20[k][0],UI20[k][1]];TR_EN[k]=UI20[k][2];});
+/* =================== TEKSTOVI ZA PLAN TRENINGA (bs / de / en) =================== */
+const UI21={
+menuTraining:["Plan treninga","Trainingsplan","Training plan"],
+trTitle:["Plan treninga","Trainingsplan","Training plan"],
+trCardSub:["Upiši broj dana, aplikacija predlaže najbolju podjelu","Tage eingeben, die App schlägt die beste Aufteilung vor","Enter your days, the app suggests the best split"],
+trDays:["Koliko dana sedmično treniraš?","Wie viele Tage pro Woche trainierst du?","How many days a week do you train?"],
+trLevel:["Iskustvo","Erfahrung","Experience"],
+trLvl_beg:["Početnik","Anfänger","Beginner"],
+trLvl_mid:["Srednji","Mittel","Intermediate"],
+trLvl_adv:["Napredni","Fortgeschritten","Advanced"],
+trPlace:["Gdje treniraš?","Wo trainierst du?","Where do you train?"],
+trPlace_gym:["Teretana","Fitnessstudio","Gym"],
+trPlace_home:["Kod kuće","Zu Hause","At home"],
+trSplit:["Način treniranja","Trainingsart","Training style"],
+trAuto:["Automatski (preporučeno)","Automatisch (empfohlen)","Automatic (recommended)"],
+trRecTag:["preporučeno","empfohlen","recommended"],
+sp_full:["Cijelo tijelo","Ganzkörper","Full body"],
+sp_classic:["Klasični split (po grupama mišića)","Klassischer Split (nach Muskelgruppen)","Classic split (by muscle group)"],
+sp_ul:["Gornji / donji dio","Oberkörper / Unterkörper","Upper / lower"],
+sp_pp:["Push / Pull","Push / Pull","Push / Pull"],
+sp_ppl:["Push / Pull / Noge","Push / Pull / Beine","Push / Pull / Legs"],
+sp_pplul:["Push / Pull / Noge + gornji / donji dio","Push / Pull / Beine + Ober- / Unterkörper","Push / Pull / Legs + upper / lower"],
+trRec:["Preporuka za {n}× sedmično: {s}","Empfehlung für {n}× pro Woche: {s}","Recommended for {n}× a week: {s}"],
+trWhy_1:["Sa jednim treningom sedmično najviše smisla ima trening cijelog tijela, jer svaka velika grupa mišića dobije podražaj.","Mit einem Training pro Woche ist Ganzkörpertraining am sinnvollsten, weil jede große Muskelgruppe einen Reiz bekommt.","With one session a week, full body makes the most sense because every major muscle group gets trained."],
+trWhy_2:["Sa 2 treninga cijelo tijelo je najbolji izbor: svaka grupa mišića radi 2× sedmično.","Mit 2 Trainings ist Ganzkörper die beste Wahl: jede Muskelgruppe wird 2× pro Woche trainiert.","With 2 sessions, full body is the best choice: every muscle group is trained twice a week."],
+trWhy_3:["Sa 3 treninga cijelo tijelo (A/B/C) daje najveću učestalost: svaka grupa mišića radi 3× sedmično, sa danom odmora između.","Mit 3 Trainings bietet Ganzkörper (A/B/C) die höchste Frequenz: jede Muskelgruppe 3× pro Woche, mit einem Ruhetag dazwischen.","With 3 sessions, full body (A/B/C) gives the highest frequency: every muscle group 3× a week with a rest day in between."],
+trWhy_4:["Sa 4 treninga najbolja je podjela gornji / donji dio: svaka grupa mišića radi 2× sedmično uz dovoljno odmora.","Mit 4 Trainings ist Ober- / Unterkörper am besten: jede Muskelgruppe 2× pro Woche mit genug Erholung.","With 4 sessions, upper / lower works best: every muscle group twice a week with enough recovery."],
+trWhy_5:["Sa 5 treninga najbolja je kombinacija Push / Pull / Noge i gornji / donji dio: svaka grupa mišića radi 2× sedmično.","Mit 5 Trainings ist die Kombination aus Push / Pull / Beine und Ober- / Unterkörper am besten: jede Muskelgruppe 2× pro Woche.","With 5 sessions, combining Push / Pull / Legs with upper / lower works best: every muscle group twice a week."],
+trWhy_6:["Sa 6 treninga najbolji je Push / Pull / Noge dva puta sedmično: svaka grupa mišića radi 2×, a nedjelja je odmor.","Mit 6 Trainings ist Push / Pull / Beine zweimal pro Woche am besten: jede Muskelgruppe 2×, Sonntag ist Ruhetag.","With 6 sessions, Push / Pull / Legs twice a week works best: every muscle group twice, with Sunday off."],
+trChosen:["Izabrano: {s}. Preporuka za ovaj broj dana je: {r}.","Gewählt: {s}. Empfohlen für diese Anzahl Tage: {r}.","Selected: {s}. Recommended for this number of days: {r}."],
+trFreq:["svaka grupa mišića oko {f}× sedmično","jede Muskelgruppe etwa {f}× pro Woche","each muscle group about {f}× a week"],
+trBegNote:["Za početnike su obično dovoljna 3–4 treninga sedmično.","Für Anfänger reichen meist 3–4 Trainings pro Woche.","For beginners, 3–4 sessions a week are usually enough."],
+trGoal_deficit:["Cilj iz profila je deficit: manje pomoćnih serija, a težine na glavnim vježbama zadrži da sačuvaš mišiće.","Ziel im Profil ist Defizit: weniger Zusatzsätze, die Gewichte bei den Hauptübungen halten, um Muskeln zu erhalten.","Your profile goal is a deficit: fewer accessory sets, keep the weights on the main lifts to preserve muscle."],
+trGoal_surplus:["Cilj iz profila je suficit: više serija za rast mišića.","Ziel im Profil ist Überschuss: mehr Sätze für den Muskelaufbau.","Your profile goal is a surplus: more sets for muscle growth."],
+trGoal_maintenance:["Cilj iz profila je održavanje: umjeren broj serija.","Ziel im Profil ist Erhaltung: moderate Satzzahl.","Your profile goal is maintenance: a moderate number of sets."],
+trProg:["Kad u svim serijama napraviš najveći broj ponavljanja, sljedeći put povećaj težinu.","Wenn du in allen Sätzen die obere Wiederholungszahl schaffst, erhöhe beim nächsten Mal das Gewicht.","Once you hit the top of the rep range in every set, add weight next time."],
+trHomeNote:["Kod kuće: kad vježba postane lagana, uspori pokret ili dodaj težinu (ruksak, bučice, guma).","Zu Hause: Wird eine Übung zu leicht, führe sie langsamer aus oder nimm Zusatzgewicht (Rucksack, Kurzhanteln, Band).","At home: when an exercise gets easy, slow it down or add load (backpack, dumbbells, band)."],
+trRestDay:["Odmor","Ruhetag","Rest day"],
+trRest:["odmor","Pause","rest"],
+trExCount:["{n} vježbi","{n} Übungen","{n} exercises"],
+trDur:["oko {m} min","ca. {m} Min.","about {m} min"],
+trWarm:["Prije svakog treninga: 5–10 minuta zagrijavanja i 1–2 lakše serije prve vježbe.","Vor jedem Training: 5–10 Minuten Aufwärmen und 1–2 leichtere Sätze der ersten Übung.","Before every session: 5–10 minutes of warm-up and 1–2 lighter sets of the first exercise."],
+trNote:["Opšta preporuka, ne zamjenjuje trenera ni ljekara. Ako imaš povredu ili zdravstveni problem, prvo se posavjetuj sa ljekarom.","Allgemeine Empfehlung, ersetzt weder Trainer noch Arzt. Bei Verletzungen oder gesundheitlichen Problemen zuerst ärztlichen Rat einholen.","General guidance, not a substitute for a coach or a doctor. If you have an injury or a health condition, check with a doctor first."],
+d_fbA:["Cijelo tijelo A","Ganzkörper A","Full body A"],
+d_fbB:["Cijelo tijelo B","Ganzkörper B","Full body B"],
+d_fbC:["Cijelo tijelo C","Ganzkörper C","Full body C"],
+d_upA:["Gornji dio A","Oberkörper A","Upper body A"],
+d_upB:["Gornji dio B","Oberkörper B","Upper body B"],
+d_loA:["Donji dio A","Unterkörper A","Lower body A"],
+d_loB:["Donji dio B","Unterkörper B","Lower body B"],
+d_push:["Push: prsa, ramena, triceps","Push: Brust, Schultern, Trizeps","Push: chest, shoulders, triceps"],
+d_pull:["Pull: leđa, biceps","Pull: Rücken, Bizeps","Pull: back, biceps"],
+d_legs:["Noge","Beine","Legs"],
+d_ppPush:["Push + prednja strana nogu","Push + Beinvorderseite","Push + quads"],
+d_ppPull:["Pull + zadnja strana nogu","Pull + Beinrückseite","Pull + hamstrings"],
+d_chestTri:["Prsa + triceps","Brust + Trizeps","Chest + triceps"],
+d_backBi:["Leđa + biceps","Rücken + Bizeps","Back + biceps"],
+d_legsSh:["Noge + ramena","Beine + Schultern","Legs + shoulders"],
+d_shArms:["Ramena + ruke","Schultern + Arme","Shoulders + arms"],
+d_chest:["Prsa","Brust","Chest"],
+d_back:["Leđa","Rücken","Back"],
+d_shoulders:["Ramena + trbuh","Schultern + Bauch","Shoulders + abs"],
+d_arms:["Ruke","Arme","Arms"]
+};
+Object.keys(UI21).forEach(k=>{TR[k]=[UI21[k][0],UI21[k][1]];TR_EN[k]=UI21[k][2];});
+/* =================== TEKSTOVI ZA DNEVNIK TRENINGA (bs / de / en) =================== */
+const UI22={
+trLogDate:["Datum treninga","Trainingsdatum","Training date"],
+trLogHint:["Stavi kvačicu pored vježbe kad je uradiš. Bilježi se za izabrani datum.","Hake eine Übung ab, sobald du sie gemacht hast. Sie wird für das gewählte Datum gespeichert.","Tick an exercise once you have done it. It is saved for the selected date."],
+trDoneCount:["Urađeno {a}/{b}","Erledigt {a}/{b}","Done {a}/{b}"],
+trHistory:["Urađeni treninzi","Erledigte Trainings","Completed workouts"],
+trHistEmpty:["Još nema zabilježenih treninga.","Noch keine Trainings eingetragen.","No workouts logged yet."],
+trHistHint:["Dodirni red da otvoriš taj datum i izmijeniš kvačice.","Tippe auf eine Zeile, um dieses Datum zu öffnen und die Haken zu ändern.","Tap a row to open that date and change the ticks."]
+};
+Object.keys(UI22).forEach(k=>{TR[k]=[UI22[k][0],UI22[k][1]];TR_EN[k]=UI22[k][2];});
+/* =================== TEKSTOVI ZA OPEN FOOD FACTS (bs / de / en) =================== */
+const UI23={
+offBtn:["Traži u Open Food Facts","In Open Food Facts suchen","Search Open Food Facts"],
+offScan:["Skeniraj barkod","Barcode scannen","Scan barcode"],
+offEmpty:["Upiši naziv ili broj barkoda u polje za pretragu iznad.","Gib oben im Suchfeld einen Namen oder eine Barcode-Nummer ein.","Type a name or a barcode number in the search field above."],
+offWait:["Tražim u Open Food Facts…","Suche in Open Food Facts…","Searching Open Food Facts…"],
+offNone:["Nema rezultata sa nutritivnim vrijednostima. Dodaj namirnicu ručno.","Keine Treffer mit Nährwerten. Füge das Lebensmittel manuell hinzu.","No results with nutrition values. Add the food manually."],
+offErr:["Open Food Facts trenutno nije dostupan. Provjeri internet i pokušaj ponovo za minutu.","Open Food Facts ist gerade nicht erreichbar. Prüfe dein Internet und versuche es in einer Minute erneut.","Open Food Facts is unavailable right now. Check your connection and try again in a minute."],
+offAdded:["Dodano u tvoje namirnice: {n}","Zu deinen Lebensmitteln hinzugefügt: {n}","Added to your foods: {n}"],
+offNoCam:["Kamera nije dostupna. Upiši broj barkoda u polje za pretragu.","Kamera nicht verfügbar. Gib die Barcode-Nummer ins Suchfeld ein.","Camera unavailable. Type the barcode number in the search field."],
+offSrc:["Podaci: Open Food Facts (ODbL). Vrijednosti su na 100 g ili 100 ml i unose ih korisnici, pa ih uporedi sa ambalažom.","Daten: Open Food Facts (ODbL). Werte pro 100 g oder 100 ml, von Nutzern eingetragen, bitte mit der Verpackung vergleichen.","Data: Open Food Facts (ODbL). Values are per 100 g or 100 ml and entered by users, so compare them with the packaging."]
+};
+Object.keys(UI23).forEach(k=>{TR[k]=[UI23[k][0],UI23[k][1]];TR_EN[k]=UI23[k][2];});
 let lang=localStorage.getItem("nb_lang")||"en";
 function t(k,v){let s=lang==="en"&&TR_EN[k]?TR_EN[k]:(TR[k]?TR[k][lang==="de"?1:0]:k);if(v)Object.keys(v).forEach(x=>{s=s.split("{"+x+"}").join(v[x]);});return s;}
 const loc=()=>lang==="de"?"de-DE":lang==="en"?"en-GB":"bs-BA";
@@ -2032,7 +2207,7 @@ function renderDashboard(){
   set("fatEaten","fatTarget","fatBar","fatPct","fatLeft","fat");
 }
 function renderDate(){
-  document.getElementById("dateLabel").textContent=fmtDate(selectedDate);
+  document.getElementById("dateLabel").textContent=compactDate(selectedDate);
   document.getElementById("dateInput").value=selectedDate;
   const isT=selectedDate===todayStr();const b=document.getElementById("dateBadge");
   b.textContent=isT?t("today"):(selectedDate<todayStr()?t("dayPast"):t("dayFuture"));
@@ -2140,7 +2315,7 @@ function renderSizeChips(){
   const f=foodById(selectedFoodId);const w=document.getElementById("sizeWrap");
   if(!f||!f.sizes||selUnit!=="pc"){w.classList.add("hidden");return;}
   w.classList.remove("hidden");
-  document.getElementById("sizeChips").innerHTML=["S","M","L"].map(s=>`<button type="button" data-size="${s}" class="min-h-[52px] rounded-xl border-2 font-bold text-[12px] transition active:scale-95 ${selSize===s?"border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300":"border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400"}"><span class="block text-[16px] font-black">${s}</span><span class="block text-[11px]">${f.sizes[s]} g · ${t("cap"+s)}</span></button>`).join("");
+  document.getElementById("sizeChips").innerHTML=["S","M","L"].map(s=>`<button type="button" data-size="${s}" class="min-h-[52px] rounded-xl border-2 font-bold text-[12px] transition active:scale-95 ${selSize===s?"border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300":"border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400"}"><span class="block text-[16px] font-black">${s}</span><span class="block text-[11px]">${t("cap"+s)} (≈ ${f.sizes[s]} g)</span></button>`).join("");
   document.querySelectorAll("#sizeChips [data-size]").forEach(b=>b.onclick=()=>{selSize=b.dataset.size;renderSizeChips();updateSelCalc();});
 }
 function selectFood(id){
@@ -2155,7 +2330,7 @@ function changeUnit(u){
 }
 function renderPresets(){
   const w=document.getElementById("qtyPresets");
-  w.innerHTML=PRESETS[selUnit].map(p=>`<button type="button" data-pre="${p}" class="min-h-[40px] text-[12px] font-bold px-3 py-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 active:scale-95">${p} ${unitName(selUnit)}</button>`).join("");
+  w.innerHTML=PRESETS[selUnit].map(p=>`<button type="button" data-pre="${p}" class="min-h-[40px] text-[12px] font-bold px-3 py-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 active:scale-95">${p} ${unitName(selUnit)}${selUnit==="pc"&&foodById(selectedFoodId)?" (≈ "+Math.round(p*gramsOfPiece(foodById(selectedFoodId),selSize))+" g)":""}</button>`).join("");
   w.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{selQty=+b.dataset.pre;document.getElementById("qtyInput").value=selQty;updateSelCalc();});
 }
 function filteredFoods(forPicker){
@@ -2200,11 +2375,11 @@ function renderPickerSelected(){
   const units=unitsFor(f);
   if(!units.includes(selUnit)){selUnit="g";selQty=100;}
   document.getElementById("selName").textContent=fname(f);
-  document.getElementById("selMeta").textContent=`${catName(f.category)} • ${f.caloriesPer100g} kcal / 100 g`;
+  document.getElementById("selMeta").textContent=`${catName(f.category)} • ${f.caloriesPer100g} kcal / 100 g • ${basisLabel(f)}`;
   const ON="border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
   const OFF="border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400";
   document.getElementById("unitBtns").className=`grid gap-2 mt-1.5 grid-cols-${units.length}`;
-  document.getElementById("unitBtns").innerHTML=units.map(u=>`<button type="button" data-unit="${u}" class="min-h-[48px] rounded-xl border-2 font-bold text-[13px] transition active:scale-95 ${u===selUnit?ON:OFF}">${unitLabelOf(f,u)}</button>`).join("");
+  document.getElementById("unitBtns").innerHTML=units.map(u=>`<button type="button" data-unit="${u}" class="min-h-[48px] rounded-xl border-2 font-bold text-[13px] transition active:scale-95 ${u===selUnit?ON:OFF}">${unitBtnHtml(f,u)}</button>`).join("");
   document.querySelectorAll("#unitBtns [data-unit]").forEach(b=>b.onclick=()=>changeUnit(b.dataset.unit));
   document.getElementById("unitNote").classList.toggle("hidden",units.length>1);
   document.getElementById("qtyUnit").textContent=unitName(selUnit);
@@ -2225,6 +2400,7 @@ function updateSelCalc(){
   if(selUnit==="pc")note+=` • ${t("pieceEq",{s:f.sizes?selSize+" ("+t("cap"+selSize)+")":unitText(f.unitLabel),g:gramsOfPiece(f,selSize)})}`;
   note+=` • ${mealName(selectedMeal)}`;
   document.getElementById("qtyHint").textContent=note;
+  const bn=document.getElementById("basisNote");if(bn)bn.textContent=basisLabel(f)+": "+t("basisNote");
   updatePrepHint();
 }
 function addToLog(foodId,grams,meal,prep,info){
@@ -2379,7 +2555,7 @@ function renderQuickPreview(res){
     if(!units.includes(it.unit))it.unit="g";
     row.innerHTML=`<div class="flex items-start gap-2">
         <div class="flex-1 min-w-0"><div class="font-bold text-[14px] leading-snug">${escapeHtml(fname(f))}</div>
-        <div class="text-[11px] font-semibold text-slate-400 truncate">"${escapeHtml(it.raw)}"${it.auto?' • <span class="text-emerald-600 dark:text-emerald-400">'+t("prepRecognized")+'</span>':""}</div></div>
+        <div class="text-[11px] font-semibold text-slate-400 truncate">${escapeHtml(basisLabel(f))} • "${escapeHtml(it.raw)}"${it.auto?' • <span class="text-emerald-600 dark:text-emerald-400">'+t("prepRecognized")+'</span>':""}</div></div>
         <button data-qdel class="min-w-[40px] min-h-[40px] w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-500 font-bold shrink-0">✕</button></div>
       <div class="grid grid-cols-2 gap-2 mt-2.5">
         <select data-qunit class="${selW}">${units.map(u=>`<option value="${u}" ${u===it.unit?"selected":""}>${unitLabelOf(f,u)}</option>`).join("")}</select>
@@ -2465,7 +2641,7 @@ function renderFoodGrid(){
     const extra=f.sizes?"S/M/L":(f.gramsPerUnit?unitText(f.unitLabel)+" ≈ "+f.gramsPerUnit+"g":"");
     d.innerHTML=`<div class="flex items-start gap-2">
         <div class="mr-auto min-w-0"><div class="font-bold text-[14px] leading-snug">${escapeHtml(fname(f))} ${String(f.id).startsWith("c")?'<span class="text-[10px] font-extrabold bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-1.5 py-0.5 rounded-md ml-1 align-middle">'+t("mine")+'</span>':""}</div>
-        <span class="inline-block mt-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${CAT_COLORS[f.category]||"bg-slate-200"}">${catName(f.category)}</span></div>
+        <span class="inline-block mt-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${CAT_COLORS[f.category]||"bg-slate-200"}">${catName(f.category)}</span> <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-200 dark:border-white/15 text-slate-500 dark:text-slate-300">${basisLabel(f)}</span></div>
         <button class="min-w-[44px] min-h-[44px] w-11 h-11 shrink-0 rounded-xl bg-emerald-500 text-white text-xl font-black active:scale-90 transition shadow">+</button>
       </div>
       <div class="flex items-baseline gap-1 mt-1.5"><span class="font-black text-lg">${f.caloriesPer100g}</span><span class="text-[11px] font-bold text-slate-400">${t("kcalPer100")}</span>${extra?`<span class="ml-auto text-[11px] font-bold text-slate-400">${escapeHtml(extra)}</span>`:""}</div>
@@ -2689,6 +2865,9 @@ async function syncFromCloud(){
         const d=uSnap.data();
         cloud.profile=d.profile||null;
         cloud.mealPlan=d.mealPlan||null;
+        cloud.water=d.water||null;
+        cloud.training=d.training||null;
+        cloud.trainLog=d.trainLog||null;
         cloud.profileSet=d.profileSet===true;
         if(Array.isArray(d.customFoods))cloud.customFoods=d.customFoods;
         if(typeof d.showExtra==="boolean")cloud.showExtra=d.showExtra;
@@ -2735,6 +2914,9 @@ function mergeIntoLocal(cloud,firstSync){
   const localT=localStorage.getItem(TRIAL_KEY),cT=cloud.trialStart;
   if(cT&&(!localT||new Date(cT)<new Date(localT)))localStorage.setItem(TRIAL_KEY,cT);
   if(!localStorage.getItem(TRIAL_KEY))localStorage.setItem(TRIAL_KEY,new Date().toISOString());
+  mergeWater(cloud.water);
+  mergeTraining(cloud.training);
+  mergeTrainLog(cloud.trainLog);
   /* Plan ishrane: novija verzija (po datumu izmjene) pobjeđuje */
   if(cloud.mealPlan&&cloud.mealPlan.updated){
     const lp=loadPlan();
@@ -2752,7 +2934,7 @@ async function pushAll(){
   if(!fbUser||!fbDb)return;
   const uRef=fbDb.collection("users").doc(fbUser.uid);
   const profJson=JSON.stringify(profile),custJson=JSON.stringify(customFoods);
-  await uRef.set({app:"FormaLab",v:2,email:fbUser.email||"",mealPlan:loadPlan()||null,profileSet:!!localStorage.getItem(ONB_KEY),profile:clean(profile),customFoods:clean(customFoods),showExtra:!!showExtra,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await uRef.set({app:"FormaLab",v:2,email:fbUser.email||"",mealPlan:loadPlan()||null,water:waterForCloud(),training:trainingForCloud(),trainLog:trainLogForCloud(),profileSet:!!localStorage.getItem(ONB_KEY),profile:clean(profile),customFoods:clean(customFoods),showExtra:!!showExtra,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   lastPushed["__profile"]=hashStr(profJson);
   lastPushed["__custom"]=hashStr(custJson);
   const dayKeys=new Set([...Object.keys(logs),...Object.keys(lastPushed).filter(k=>k.startsWith("d:")).map(k=>k.slice(2))]);
@@ -2770,7 +2952,7 @@ async function pushAll(){
   lastSyncAt=Date.now();
 }
 function clearLocalData(){
-  [LS.profile,LS.custom,LS.logs,LS.extra,LICENSE_KEY,UNLOCK_KEY,LIC_EXP,CHECK_KEY,PUSHED_KEY,SYNC_UID_KEY].forEach(k=>localStorage.removeItem(k));
+  [LS.profile,LS.custom,LS.logs,LS.extra,WATER_KEY,TRAIN_KEY,TRLOG_KEY,LICENSE_KEY,UNLOCK_KEY,LIC_EXP,CHECK_KEY,PUSHED_KEY,SYNC_UID_KEY].forEach(k=>localStorage.removeItem(k));
   profile={...DEFAULT_PROFILE};customFoods=[];logs={};showExtra=false;lastPushed={};lastSyncAt=0;
 }
 async function authSubmit(root){
@@ -3313,36 +3495,27 @@ async function checkPersist(){
 
 /* =================== REFRESH / INIT =================== */
 /* Seitenleiste: jeder Punkt klickt die vorhandene Kachel, damit die Logik unverändert bleibt */
-const MENU_ITEMS=[
-  ["menuHome",null,"home"],
-  ["menuHub",null,"hub"],
-  ["menuProgram","openProgram","program"],
-  ["menuToday","openToday","today"],
-  ["menuPlan","openPlan","plan"],
-  ["menuRecipes","openRecipes","recipes"],
-  ["menuDb","openDb","db"],
-  ["menuData","openData","data"],
-  ["menuGuide","openGuide","guide"],
-  ["menuSettings",null,"settings"],
-  ["menuAccount",null,"account"]
+/* Seitenleiste: gruppiert und ohne Doppelungen. Startseite und untere Leiste haben eigene Wege. */
+const MENU_GROUPS=[
+  ["menuGrpDay",[["fabAddFood","scroll:unos","add"],["navLog","scroll:dnevnik","list"],["menuToday","openToday","today"]]],
+  ["menuGrpPlan",[["menuPlan","openPlan","plan"],["menuTraining","openTraining","training"],["menuRecipes","openRecipes","recipes"]]],
+  ["menuGrpData",[["menuDb","openDb","db"],["menuData","openData","data"]]],
+  ["menuGrpApp",[["menuProgram","openProgram","program"],["menuAccount","account","account"],["menuSettings","settings","settings"],["menuGuide","openGuide","guide"]]]
 ];
 function openSideMenu(){
   const sm=document.getElementById("sideMenu");if(!sm)return;
-  const ic={settings:"M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",hub:"M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5",home:"M3 12l9-9 9 9M9 21V12h6v9",program:"M4 19V5M4 19h16M8 15l3-4 3 2 4-6",today:"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1",plan:"M4 5h16M4 12h16M4 19h10",recipes:"M6 3h12v18l-6-4-6 4z",db:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",data:"M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3zM4 6c0 1.7 3.6 3 8 3s8-1.3 8-3",guide:"M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z",account:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6"};
-  document.getElementById("sideLinks").innerHTML=MENU_ITEMS.map(([key,target,icon])=>
-    `<button type="button" data-menu="${target||""}" data-mk="${icon}" class="w-full min-h-[52px] rounded-2xl px-3.5 flex items-center gap-3 text-left font-bold text-[14px] bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 active:scale-[.98] transition">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-emerald-600 dark:text-emerald-400"><path d="${ic[icon]}"/></svg>
-      <span class="flex-1">${t(key)}</span><span class="text-slate-400">›</span></button>`).join("");
+  const ic={training:"M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12",add:"M12 5v14M5 12h14",list:"M4 6h16M4 12h16M4 18h10",today:"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1",plan:"M4 5h16M4 12h16M4 19h10",recipes:"M6 3h12v18l-6-4-6 4z",db:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",data:"M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3zM4 6c0 1.7 3.6 3 8 3s8-1.3 8-3",program:"M4 19V5M4 19h16M8 15l3-4 3 2 4-6",account:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6",settings:"M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",guide:"M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"};
+  document.getElementById("sideLinks").innerHTML=MENU_GROUPS.map(([gk,items])=>
+    `<div class="pt-2 first:pt-0"><div class="px-1 pb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">${t(gk)}</div><div class="space-y-1.5">${items.map(([key,target,icon])=>
+      `<button type="button" data-menu="${target}" class="w-full min-h-[48px] rounded-2xl px-3.5 flex items-center gap-3 text-left font-bold text-[14px] bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 active:scale-[.98] transition">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-emerald-600 dark:text-emerald-400"><path d="${ic[icon]}"/></svg>
+        <span class="flex-1">${t(key)}</span><span class="text-slate-400">›</span></button>`).join("")}</div></div>`).join("");
   sm.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{
     const id=b.dataset.menu;
     closeSideMenu();
-    if(!id){
-      if(b.dataset.mk==="home")window.scrollTo({top:0,behavior:"smooth"});
-      if(b.dataset.mk==="account")openAccount();
-      if(b.dataset.mk==="hub")openHub();
-      if(b.dataset.mk==="settings")openSettings();
-      return;
-    }
+    if(id==="account"){openAccount();return;}
+    if(id==="settings"){openSettings();return;}
+    if(id.startsWith("scroll:")){const el=document.getElementById(id.slice(7));setTimeout(()=>{if(el)el.scrollIntoView({behavior:"smooth"});},120);return;}
     setTimeout(()=>{const el=document.getElementById(id);if(el)el.click();},120);
   });
   sm.classList.remove("hidden");
@@ -3365,7 +3538,7 @@ function updateProgramSub(){
   const p=planText(a);
   el.textContent=`${g} · ${Math.round(activeTarget())} kcal · ${p}`;
 }
-function refresh(){renderDate();renderTargets();renderDashboard();renderLog();renderHistory();updateSaveLine();refreshAccess();updateProgramSub();}
+function refresh(){renderDate();renderTargets();renderDashboard();renderWater();renderLog();renderHistory();updateSaveLine();refreshAccess();updateProgramSub();}
 function readProfileFromInputs(){
   profile.age=Math.max(10,Math.min(100,parseInt(document.getElementById("age").value)||0));
   profile.height=Math.max(120,Math.min(230,parseFloat(document.getElementById("height").value)||0));
@@ -4222,7 +4395,7 @@ function openProgramModal(){renderProgramModal();openModal("programModal");}
 /* Karte se premještaju u „Sve kategorije“. Klik na kartu zatvara taj prozor, pa se otvara sekcija. */
 function setupHub(){
   const grid=document.getElementById("hubGrid");if(!grid)return;
-  ["openProgram","openToday","openPlan","openRecipes","openDb","openData","openGuide"].forEach(id=>{
+  ["openProgram","openToday","openPlan","openTraining","openRecipes","openDb","openData","openGuide"].forEach(id=>{
     const el=document.getElementById(id);
     if(!el)return;
     el.setAttribute("data-hub","");
@@ -4233,6 +4406,7 @@ function setupHub(){
   document.getElementById("hubAccount").onclick=()=>openAccount();
   grid.addEventListener("click",(e)=>{if(e.target.closest("[data-hub]"))closeModal("hubModal");},true);
   document.getElementById("openHub").onclick=openHub;
+  document.querySelectorAll('a[href="#hub"]').forEach(a=>a.onclick=(e)=>{e.preventDefault();openHub();});
 }
 function openTodayPlan(){tdPlan=null;renderTodayPlan();openModal("todayModal");}
 function setupToday(){
@@ -4285,6 +4459,513 @@ function renderSettings(){
 }
 function openSettings(){renderSettings();openModal("settingsModal");}
 
+/* =================== UI: DATUM, SIROVO / PRIPREMLJENO, GRAMAŽA PORCIJA (bs / de / en) =================== */
+const UI19={
+bnavHome:["Početna","Start","Home"],
+bnavMore:["Više","Mehr","More"],
+menuGrpDay:["Dnevni unos","Tagesbuch","Daily log"],
+menuGrpPlan:["Planiranje","Planung","Planning"],
+menuGrpData:["Podaci","Daten","Data"],
+menuGrpApp:["Profil i aplikacija","Profil & App","Profile & app"],
+basisRaw:["Sirovo","Roh","Raw"],
+basisCooked:["Pripremljeno","Zubereitet","Prepared"],
+basisReady:["Gotov proizvod","Fertigprodukt","Ready-made"],
+basisNote:["Vrijednosti i gramaže važe za navedeno stanje (sirovo / pripremljeno). Ako vagaš drugačije, izaberi odgovarajuću stavku.","Die Werte und Mengen gelten für den angegebenen Zustand (roh / zubereitet). Wenn du anders wiegst, wähle den passenden Eintrag.","Values and amounts refer to the stated state (raw / prepared). If you weigh it differently, choose the matching item."],
+baseDesc:["Vrijednosti su na 100 g, za navedeno stanje namirnice (sirovo ili pripremljeno). Oznaka uz svaku namirnicu to pokazuje.","Werte pro 100 g für den angegebenen Zustand (roh oder zubereitet). Das Etikett bei jedem Lebensmittel zeigt es an.","Values per 100 g for the stated state (raw or prepared). The label on each food shows it."]
+};
+Object.keys(UI19).forEach(k=>{TR[k]=[UI19[k][0],UI19[k][1]];TR_EN[k]=UI19[k][2];});
+
+/* Datum u zaglavlju: jedan kompaktan prikaz, npr. "Uto, 08.12.2026" */
+function compactDate(s){
+  const d=parseDateStr(s);
+  let w=new Intl.DateTimeFormat(loc(),{weekday:"short"}).format(d).replace(/\.$/,"");
+  w=w.charAt(0).toUpperCase()+w.slice(1);
+  return w+", "+String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear();
+}
+
+/* Sirovo / pripremljeno: procjena iz naziva namirnice. Ako neka namirnica ima polje basis, ono ima prednost. */
+const COOKED_RE=/kuhan|pecen|przen|pohan|dimlj|gekocht|gebraten|gebacken|gegrillt|geraeuch|raeuch|cooked|baked|grilled|fried|boiled|breaded|smoked|burek|sarma|musaka|gulas|corba|supa|pire|puding|palacink|omlet|pasulj|palenta|lasagne|pizza|pancake|risotto|bolonjez|bolognese|gyros|kebab|doner|nugget|pad thai/;
+function basisOf(f){
+  if(f.basis)return f.basis;
+  const txt=norm([f.name,EN_NAMES[f.id]||"",DE_NAMES[f.id]||"",f.en||"",f.de||""].join(" "));
+  if(COOKED_RE.test(txt))return "cooked";
+  if(f.category==="Gotova jela i ostalo")return "ready";
+  return "raw";
+}
+function basisLabel(f){const b=basisOf(f);return b==="cooked"?t("basisCooked"):b==="ready"?t("basisReady"):t("basisRaw");}
+
+/* Dugme za jedinicu sa okvirnom gramažom: npr. "Komadi" + "1 šaka ≈ 30 g" */
+function unitBtnHtml(f,u){
+  const main=unitLabelOf(f,u);
+  let sub="";
+  if(u==="pc"){
+    if(f.sizes)sub=`≈ ${f.sizes.S}–${f.sizes.L} g`;
+    else if(f.unitLabel)sub=`${unitText(f.unitLabel)} ≈ ${gramsOfPiece(f,"M")} g`;
+  }
+  if(u==="ml"&&f.density)sub=`1 ml ≈ ${f.density} g`;
+  return `<span class="block leading-tight">${escapeHtml(main)}</span>${sub?`<span class="block text-[10px] font-semibold opacity-75 leading-tight mt-0.5">${escapeHtml(sub)}</span>`:""}`;
+}
+
+/* =================== VODA: UNOS I PREPORUKA =================== */
+const WATER_KEY="nb_water_v1";
+const ACT_TRAIN=[0,15,30,45,60,90,120];
+/* Kalorijska osnova za vodu: veći od (planirani cilj, stvarno pojedeno) za izabrani dan */
+function waterKcalBasis(){
+  const tgt=activeTarget()||0;
+  const eaten=dayTotals(selectedDate).kcal||0;
+  return Math.max(tgt,eaten);
+}
+/* Unos vode: dodaje se jedan unos, a ukupno za dan se računa sam */
+function waterAddMl(ml){
+  const w=loadWater();
+  const d=w[selectedDate]||{ml:0,act:0,e:[]};
+  const e=Array.isArray(d.e)?d.e.slice():[];
+  e.push({ml:Math.round(ml),t:new Date().toISOString()});
+  w[selectedDate]={...d,ml:Math.max(0,(d.ml||0)+Math.round(ml)),e:e.slice(-200),u:new Date().toISOString()};
+  saveWaterAll(w);
+}
+/* Poništava zadnji unos za izabrani dan */
+function waterUndo(){
+  const w=loadWater();
+  const d=w[selectedDate];
+  if(!d||!Array.isArray(d.e)||!d.e.length)return false;
+  const last=d.e.slice(0,-1);
+  const removed=d.e[d.e.length-1];
+  w[selectedDate]={...d,ml:Math.max(0,(d.ml||0)-removed.ml),e:last,u:new Date().toISOString()};
+  saveWaterAll(w);
+  return true;
+}
+function loadWater(){try{const w=JSON.parse(localStorage.getItem(WATER_KEY)||"{}");return w&&typeof w==="object"?w:{};}catch(e){return {};}}
+function saveWaterAll(w){localStorage.setItem(WATER_KEY,JSON.stringify(w));touchSave();}
+function waterDay(date){return loadWater()[date]||{ml:0,act:0};}
+function waterSet(date,patch){
+  const w=loadWater();
+  w[date]={...(w[date]||{ml:0,act:0}),...patch,u:new Date().toISOString()};
+  saveWaterAll(w);
+}
+/* Preporuka: 33 ml po kg tjelesne težine, + postotak prema nivou aktivnosti iz profila,
+   + bonus za dnevne korake iz profila, + 350 ml za svakih 30 min treninga danas. Zaokruženo na 50 ml, između 1500 i 5000 ml. */
+function waterGoal(actMin){
+  const kg=+profile.weight||70;
+  const wKg=kg*33;
+  const kcal=waterKcalBasis();
+  const base=Math.max(wKg,kcal);
+  const lvl={"1.2":0,"1.375":0.05,"1.55":0.1,"1.725":0.15,"1.9":0.2}[String(profile.activity)]??0.1;
+  const steps=(+profile.stepsKcal||0)*1.5;
+  const train=((+actMin||0)/30)*350;
+  const raw=base*(1+lvl)+steps+train;
+  const total=Math.round(Math.min(5000,Math.max(1500,raw))/50)*50;
+  return{base:Math.round(base),wKg:Math.round(wKg),kcal:Math.round(kcal),lvl,steps:Math.round(steps),train:Math.round(train),total};
+}
+function renderWater(){
+  const card=document.getElementById("waterCard");if(!card)return;
+  const cur=waterDay(selectedDate);
+  const g=waterGoal(cur.act||0);
+  const pct=Math.min(100,Math.round((cur.ml||0)/g.total*100));
+  document.getElementById("waterNow").textContent=fmt(cur.ml||0);
+  document.getElementById("waterGoalTxt").textContent=fmt(g.total);
+  document.getElementById("waterPct").textContent=pct+"%";
+  document.getElementById("waterBar").style.width=pct+"%";
+  document.getElementById("waterBreak").textContent=
+    `${t("wBaseKg")}: ${fmt(g.wKg)} ml · ${t("wBaseKcal")}: ${fmt(g.kcal)} ml · ${t("wUsed")}: ${fmt(g.base)} ml · ${t("wAct")} +${Math.round(g.lvl*100)} % · ${t("wSteps")} +${fmt(g.steps)} ml · ${t("wTrainAdd")} +${fmt(g.train)} ml`+((cur.ml||0)>=g.total?" · "+t("wReached"):"");
+  const sel=document.getElementById("waterAct");
+  if(sel)sel.innerHTML=ACT_TRAIN.map(m=>`<option value="${m}" ${m===(cur.act||0)?"selected":""}>${m===0?t("wNoTrain"):m+" "+t("wMin")}</option>`).join("");
+}
+function setupWater(){
+  const card=document.getElementById("waterCard");if(!card)return;
+  card.querySelectorAll("[data-wadd]").forEach(b=>b.onclick=()=>{
+    waterAddMl(+b.dataset.wadd);
+    renderWater();
+  });
+  const inp=document.getElementById("waterIn");
+  const addWater=()=>{
+    const u=document.getElementById("waterUnit").value;
+    const v=parseFloat(String(inp.value).replace(",","."));
+    if(!(v>0)){toast(t("wBad"),"err");return;}
+    const ml=Math.round(v*(u==="l"?1000:u==="dl"?100:1));
+    if(ml>5000){toast(t("wBad"),"err");return;}
+    waterAddMl(ml);
+    inp.value="";
+    renderWater();
+    toast(t("wAdded",{ml:fmt(ml)}));
+  };
+  document.getElementById("waterAdd").onclick=addWater;
+  inp.onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();addWater();}};
+  document.getElementById("waterUndo").onclick=()=>{
+    if(waterUndo()){renderWater();toast(t("wUndone"));}
+    else toast(t("wNone"),"warn");
+  };
+  document.getElementById("waterAct").onchange=(e)=>{waterSet(selectedDate,{act:+e.target.value});renderWater();};
+}
+/* Za oblak: zadnjih 120 dana */
+function waterForCloud(){
+  const w=loadWater(),keep={};
+  Object.keys(w).sort().slice(-120).forEach(k=>{keep[k]=w[k];});
+  return keep;
+}
+/* Spajanje: za svaki dan pobjeđuje novija izmjena */
+function mergeWater(remote){
+  if(!remote||typeof remote!=="object")return;
+  const local=loadWater();
+  Object.keys(remote).forEach(day=>{
+    const r=remote[day],l=local[day];
+    if(r&&(!l||String(r.u||"")>String(l.u||"")))local[day]=r;
+  });
+  localStorage.setItem(WATER_KEY,JSON.stringify(local));
+}
+
+/* =================== PLAN TRENINGA =================== */
+const TRAIN_KEY="nb_training_v1";
+/* Vježbe. c = glavna (višezglobna) vježba, s = na vrijeme. g = teretana, h = kod kuće (bez h vrijedi g). Nazivi: [bs, de, en] */
+const WK_EX={
+squat:{c:1,g:["Čučanj sa šipkom","Kniebeuge mit Langhantel","Barbell squat"],h:["Goblet čučanj (bučica ili ruksak)","Goblet-Kniebeuge (Kurzhantel oder Rucksack)","Goblet squat (dumbbell or backpack)"]},
+bench:{c:1,g:["Potisak sa klupe (bench press)","Bankdrücken","Bench press"],h:["Sklekovi","Liegestütze","Push-ups"]},
+row:{c:1,g:["Veslanje sa šipkom u pretklonu","Vorgebeugtes Langhantelrudern","Barbell bent-over row"],h:["Veslanje jednom rukom (bučica)","Einarmiges Kurzhantelrudern","One-arm dumbbell row"]},
+ohp:{c:1,g:["Potisak iznad glave (šipka)","Schulterdrücken mit Langhantel","Barbell overhead press"],h:["Potisak iznad glave (bučice)","Schulterdrücken mit Kurzhanteln","Dumbbell shoulder press"]},
+rdl:{c:1,g:["Rumunsko mrtvo dizanje","Rumänisches Kreuzheben","Romanian deadlift"],h:["Rumunsko mrtvo dizanje (bučice)","Rumänisches Kreuzheben (Kurzhanteln)","Dumbbell Romanian deadlift"]},
+deadlift:{c:1,g:["Mrtvo dizanje","Kreuzheben","Deadlift"],h:["Mrtvo dizanje sa bučicama","Kreuzheben mit Kurzhanteln","Dumbbell deadlift"]},
+incline:{c:1,g:["Kosi potisak sa bučicama","Schrägbankdrücken mit Kurzhanteln","Incline dumbbell press"],h:["Sklekovi sa nogama na povišenju","Liegestütze mit erhöhten Füßen","Feet-elevated push-ups"]},
+dbpress:{c:1,g:["Potisak sa bučicama na ravnoj klupi","Kurzhantel-Bankdrücken","Dumbbell bench press"],h:["Potisak sa bučicama sa poda","Bodendrücken mit Kurzhanteln","Dumbbell floor press"]},
+pulldown:{c:1,g:["Lat povlačenje ili zgibovi","Latzug oder Klimmzüge","Lat pulldown or pull-ups"],h:["Zgibovi ili povlačenje sa gumom","Klimmzüge oder Latzug mit Band","Pull-ups or band pulldown"]},
+lunge:{c:1,g:["Iskoraci sa bučicama","Ausfallschritte mit Kurzhanteln","Dumbbell lunges"],h:["Iskoraci","Ausfallschritte","Lunges"]},
+legpress:{c:1,g:["Nožna presa","Beinpresse","Leg press"],h:["Bugarski čučanj","Bulgarische Kniebeuge","Bulgarian split squat"]},
+seatedrow:{g:["Veslanje na kablu sjedeći","Rudern am Kabelzug (sitzend)","Seated cable row"],h:["Veslanje sa gumom","Rudern mit Band","Band row"]},
+hipthrust:{g:["Hip thrust (potisak kukovima)","Hip Thrust","Hip thrust"],h:["Most za gluteuse na jednoj nozi","Einbeinige Glute Bridge","Single-leg glute bridge"]},
+legcurl:{g:["Pregib nogu (leg curl)","Beinbeuger","Leg curl"],h:["Pregib nogu sa peškirom na podu","Beinbeuger mit Handtuch am Boden","Towel hamstring curl"]},
+legext:{g:["Opružanje nogu (leg extension)","Beinstrecker","Leg extension"],h:["Penjanje na klupu (step-up)","Step-ups","Step-ups"]},
+calf:{g:["Podizanje na prste","Wadenheben","Calf raise"],h:["Podizanje na prste na jednoj nozi","Einbeiniges Wadenheben","Single-leg calf raise"]},
+lateral:{g:["Odručenja sa bučicama","Seitheben mit Kurzhanteln","Dumbbell lateral raise"]},
+facepull:{g:["Face pull na kablu","Face Pull am Kabelzug","Cable face pull"],h:["Obrnuta letenja (bučice ili guma)","Reverse Flys (Kurzhanteln oder Band)","Reverse fly (dumbbells or band)"]},
+fly:{g:["Letenja (kabl ili bučice)","Flys (Kabelzug oder Kurzhanteln)","Chest fly (cable or dumbbells)"],h:["Letenja sa bučicama sa poda","Flys mit Kurzhanteln am Boden","Dumbbell floor fly"]},
+dips:{g:["Propadanja na razboju","Dips am Barren","Dips"],h:["Uski (dijamant) sklekovi","Enge Liegestütze (Diamant)","Diamond push-ups"]},
+curl:{g:["Biceps pregib","Bizepscurl","Biceps curl"]},
+hammer:{g:["Čekić pregib","Hammercurl","Hammer curl"]},
+triceps:{g:["Triceps potisak na kablu","Trizepsdrücken am Kabelzug","Cable triceps pushdown"],h:["Propadanja na klupi ili stolici","Dips an Bank oder Stuhl","Bench or chair dips"]},
+ohtri:{g:["Triceps opružanje iznad glave","Trizepsstrecken über Kopf","Overhead triceps extension"]},
+plank:{s:1,g:["Plank (izdržaj)","Unterarmstütz (Plank)","Plank"]},
+legraise:{g:["Podizanje nogu u visu","Beinheben im Hang","Hanging leg raise"],h:["Podizanje nogu ležeći","Beinheben im Liegen","Lying leg raise"]}
+};
+/* Treninzi: vježbe su poredane po važnosti. Početnik radi prvih 5, srednji prvih 6, napredni sve. */
+const WK_DAYS={
+fbA:["squat","bench","row","ohp","rdl","plank","curl"],
+fbB:["deadlift","incline","pulldown","lunge","lateral","triceps","legraise"],
+fbC:["legpress","dbpress","seatedrow","hipthrust","facepull","curl","plank"],
+upA:["bench","row","ohp","pulldown","curl","triceps","lateral"],
+upB:["incline","pulldown","seatedrow","dips","lateral","hammer","ohtri"],
+loA:["squat","rdl","legpress","legcurl","calf","plank"],
+loB:["deadlift","lunge","legext","hipthrust","calf","legraise"],
+push:["bench","ohp","incline","lateral","triceps","dips","ohtri"],
+pull:["row","pulldown","seatedrow","facepull","curl","hammer"],
+legs:["squat","rdl","legpress","legcurl","calf","plank","legext"],
+ppPush:["squat","bench","ohp","legpress","lateral","triceps","calf"],
+ppPull:["rdl","pulldown","row","legcurl","facepull","curl","plank"],
+chestTri:["bench","incline","dips","fly","triceps","ohtri"],
+backBi:["row","pulldown","seatedrow","facepull","curl","hammer"],
+legsSh:["squat","rdl","ohp","legpress","lateral","calf","plank"],
+shArms:["ohp","lateral","facepull","curl","triceps","hammer","plank"],
+chest:["bench","incline","dbpress","dips","fly","plank"],
+back:["deadlift","pulldown","row","seatedrow","facepull","legraise"],
+shoulders:["ohp","lateral","facepull","calf","plank","legraise"],
+arms:["curl","triceps","hammer","ohtri","dips","legraise"]
+};
+/* Podjele: broj dana sedmično -> lista treninga */
+const WK_SPLITS={
+full:{1:["fbA"],2:["fbA","fbB"],3:["fbA","fbB","fbC"],4:["fbA","fbB","fbC","fbA"]},
+classic:{3:["chestTri","backBi","legsSh"],4:["chestTri","backBi","legs","shArms"],5:["chest","back","legs","shoulders","arms"]},
+ul:{2:["upA","loA"],4:["upA","loA","upB","loB"],6:["upA","loA","upB","loB","upA","loA"]},
+pp:{2:["ppPush","ppPull"],4:["ppPush","ppPull","ppPush","ppPull"],6:["ppPush","ppPull","ppPush","ppPull","ppPush","ppPull"]},
+ppl:{3:["push","pull","legs"],5:["push","pull","legs","push","pull"],6:["push","pull","legs","push","pull","legs"]},
+pplul:{5:["push","pull","legs","upB","loB"]}
+};
+/* Moguće podjele za svaki broj dana. Prva u listi je preporučena. */
+const WK_OPTIONS={1:["full"],2:["full","ul","pp"],3:["full","ppl","classic"],4:["ul","pp","classic","full"],5:["pplul","ppl","classic"],6:["ppl","ul","pp"]};
+/* Raspored po danima u sedmici (0 = ponedjeljak) */
+const WK_WEEK={1:[0],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]};
+/* Broj serija [glavne, pomoćne] prema cilju iz profila i iskustvu */
+const WK_SETS={
+  deficit:{beg:[3,2],mid:[3,2],adv:[4,2]},
+  maintenance:{beg:[3,2],mid:[3,3],adv:[4,3]},
+  surplus:{beg:[3,3],mid:[4,3],adv:[4,4]}
+};
+function loadTraining(){
+  let s={};
+  try{s=JSON.parse(localStorage.getItem(TRAIN_KEY)||"{}")||{};}catch(e){s={};}
+  return{
+    days:[1,2,3,4,5,6].includes(+s.days)?+s.days:3,
+    level:["beg","mid","adv"].includes(s.level)?s.level:"beg",
+    place:s.place==="home"?"home":"gym",
+    split:Object.keys(WK_SPLITS).includes(s.split)?s.split:"auto",
+    updated:s.updated||""
+  };
+}
+function saveTraining(st){st.updated=new Date().toISOString();localStorage.setItem(TRAIN_KEY,JSON.stringify(st));touchSave();}
+function trainingForCloud(){try{return JSON.parse(localStorage.getItem(TRAIN_KEY)||"null");}catch(e){return null;}}
+/* Sinhronizacija: novija izmjena pobjeđuje */
+function mergeTraining(remote){
+  if(!remote||!remote.updated)return;
+  const local=trainingForCloud();
+  if(!local||String(remote.updated)>String(local.updated||""))localStorage.setItem(TRAIN_KEY,JSON.stringify(remote));
+}
+/* Koliko puta sedmično se trenira svaka grupa mišića */
+function wkFreq(sp,n){
+  if(sp==="full")return String(n);
+  if(sp==="classic")return "1";
+  if(sp==="ul"||sp==="pp")return String(n/2);
+  if(sp==="pplul")return "2";
+  return n===3?"1":n===5?"1–2":"2";
+}
+function wkExName(e,place){const a=(place==="home"&&e.h)?e.h:e.g;return a[lang==="de"?1:lang==="en"?2:0];}
+/* ----- Dnevnik treninga: kvačice po vježbama, zabilježene po datumu ----- */
+const TRLOG_KEY="nb_trainlog_v1";
+let trLogDate=todayStr();
+function loadTrainLog(){try{const l=JSON.parse(localStorage.getItem(TRLOG_KEY)||"{}");return l&&typeof l==="object"?l:{};}catch(e){return {};}}
+function saveTrainLog(l){localStorage.setItem(TRLOG_KEY,JSON.stringify(l));touchSave();}
+/* Stavke za jedan datum: [{s: redni broj treninga u sedmici, day: trening, done: [vježbe], n: ukupno vježbi, p: mjesto}] */
+function trainItems(date){const e=loadTrainLog()[date];return e&&Array.isArray(e.items)?e.items:[];}
+/* Uključuje ili isključuje kvačicu za vježbu. Trening bez ijedne kvačice se uklanja iz dnevnika. */
+function toggleTrainEx(date,slot,day,exKey,total,place){
+  const log=loadTrainLog();
+  const items=(log[date]&&Array.isArray(log[date].items))?log[date].items.slice():[];
+  let it=items.find(x=>x&&x.s===slot&&x.day===day);
+  if(!it){it={s:slot,day,done:[],n:total,p:place};items.push(it);}
+  if(!Array.isArray(it.done))it.done=[];
+  it.done=it.done.includes(exKey)?it.done.filter(k=>k!==exKey):it.done.concat(exKey);
+  it.n=total;it.p=place;
+  log[date]={u:new Date().toISOString(),items:items.filter(x=>x&&Array.isArray(x.done)&&x.done.length)};
+  saveTrainLog(log);
+}
+function trainLogForCloud(){return loadTrainLog();}
+/* Sinhronizacija: za svaki datum pobjeđuje novija izmjena */
+function mergeTrainLog(remote){
+  if(!remote||typeof remote!=="object")return;
+  const local=loadTrainLog();
+  Object.keys(remote).forEach(d=>{
+    const r=remote[d],l=local[d];
+    if(r&&Array.isArray(r.items)&&(!l||String(r.u||"")>String(l.u||"")))local[d]=r;
+  });
+  localStorage.setItem(TRLOG_KEY,JSON.stringify(local));
+}
+function renderTraining(){
+  const b=document.getElementById("trBody");if(!b)return;
+  const st=loadTraining();
+  const opts=WK_OPTIONS[st.days],rec=opts[0];
+  const sp=(st.split!=="auto"&&opts.includes(st.split))?st.split:rec;
+  const goal=profile.goal==="deficit"?"deficit":profile.goal==="surplus"?"surplus":"maintenance";
+  const [cS,aS]=WK_SETS[goal][st.level];
+  const maxEx={beg:5,mid:6,adv:7}[st.level];
+  const home=st.place==="home";
+  const repsC=home?(goal==="deficit"?"8–12":"8–15"):(goal==="deficit"?"5–8":"6–10");
+  const repsA=home?(goal==="deficit"?"10–15":"12–20"):(goal==="deficit"?"10–12":"10–15");
+  const dayKeys=WK_SPLITS[sp][st.days],week=WK_WEEK[st.days];
+  const wd=(i)=>{const s=new Intl.DateTimeFormat(loc(),{weekday:"long"}).format(new Date(2024,0,1+i));return s.charAt(0).toUpperCase()+s.slice(1);};
+  const btn=(attr,val,label,on)=>`<button type="button" data-${attr}="${val}" class="min-h-[46px] rounded-xl border-2 text-[13px] font-extrabold transition active:scale-95 ${on?SEL_CLS:OFF_CLS}">${label}</button>`;
+  const lbl=(s)=>`<div class="text-[12px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">${s}</div>`;
+  /* Kvačice se čitaju i bilježe za izabrani datum treninga */
+  const dayItems=trainItems(trLogDate);
+  const ld=parseDateStr(trLogDate);
+  const logWd=(ld.getDay()+6)%7;
+  const dayBadge=trLogDate===todayStr()?t("today"):String(ld.getDate()).padStart(2,"0")+"."+String(ld.getMonth()+1).padStart(2,"0")+".";
+  const exOk=(k)=>Object.prototype.hasOwnProperty.call(WK_EX,k);
+  let ti=0;
+  const rows=[0,1,2,3,4,5,6].map(i=>{
+    if(!week.includes(i))return `<div class="flex items-center gap-2 rounded-2xl border border-dashed border-slate-200 dark:border-white/10 px-3.5 py-2.5 text-[13px]"><span class="font-extrabold">${wd(i)}</span><span class="ml-auto font-bold text-slate-400">${t("trRestDay")}</span></div>`;
+    const slot=ti,key=dayKeys[ti++];
+    const exKeys=WK_DAYS[key].slice(0,maxEx);
+    const exs=exKeys.map(k=>WK_EX[k]);
+    const logged=dayItems.find(x=>x&&x.s===slot&&x.day===key);
+    const doneSet=new Set(logged&&Array.isArray(logged.done)?logged.done:[]);
+    const doneN=exKeys.filter(k=>doneSet.has(k)).length;
+    const full=doneN===exKeys.length;
+    const isSel=i===logWd;
+    let mins=8;
+    const list=exs.map((e,idx)=>{
+      const sets=e.c?cS:aS;
+      const reps=e.s?"30–60 s":(e.c?repsC:repsA);
+      const rest=e.c?"2 min":(e.s?"45–60 s":"60–90 s");
+      mins+=sets*(e.c?2.75:(e.s?1.5:2));
+      const ck=doneSet.has(exKeys[idx]);
+      return `<li class="border-b border-slate-100 dark:border-white/5 last:border-0"><label class="flex items-center gap-2.5 py-2.5 min-h-[44px] cursor-pointer select-none"><input type="checkbox" data-trx="${slot}|${key}|${exKeys[idx]}|${exKeys.length}" ${ck?"checked":""} class="w-6 h-6 shrink-0 accent-emerald-500"><span class="flex-1 min-w-0 text-[13px] font-semibold break-words ${ck?"line-through text-slate-400":""}">${idx+1}. ${escapeHtml(wkExName(e,st.place))}</span><span class="text-right shrink-0"><span class="block font-extrabold text-[13px] whitespace-nowrap">${sets} × ${reps}</span><span class="block text-[10px] font-bold text-slate-400 whitespace-nowrap">${t("trRest")} ${rest}</span></span></label></li>`;
+    }).join("");
+    const prog=doneN?`<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${full?"bg-emerald-500 text-white":"bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"}">${full?"✓ ":""}${t("trDoneCount",{a:doneN,b:exKeys.length})}</span>`:"";
+    return `<div class="rounded-2xl border ${isSel?"border-emerald-500":"border-slate-200 dark:border-white/10"} p-3.5"><div class="flex items-start gap-2"><div class="min-w-0 flex-1"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">${wd(i)}${isSel?" · "+dayBadge:""}</div><div class="font-extrabold text-[15px] leading-snug">${t("d_"+key)}</div>${prog}</div><div class="text-right text-[11px] font-bold text-slate-400 shrink-0 leading-relaxed">${t("trExCount",{n:exs.length})}<br>${t("trDur",{m:Math.round(mins/5)*5})}</div></div><ol class="mt-1.5">${list}</ol></div>`;
+  }).join("");
+  /* Historija: zadnjih 12 zabilježenih treninga, najnoviji prvi */
+  const tlog=loadTrainLog();
+  const histItems=[];
+  Object.keys(tlog).forEach(d=>{
+    const e=tlog[d];
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!e||!Array.isArray(e.items))return;
+    e.items.forEach(x=>{if(x&&Array.isArray(x.done)&&x.done.length)histItems.push({d,x});});
+  });
+  histItems.sort((p,q)=>q.d.localeCompare(p.d)||p.x.s-q.x.s);
+  const hist=histItems.length
+    ?`<div class="space-y-2">${histItems.slice(0,12).map(({d,x})=>{
+        const tot=Math.max(+x.n||0,x.done.length);
+        const all=x.done.length>=tot;
+        const names=x.done.filter(exOk).map(k=>wkExName(WK_EX[k],x.p)).join(", ");
+        return `<button type="button" data-trh="${d}" class="w-full text-left rounded-2xl border ${d===trLogDate?"border-emerald-500":"border-slate-200 dark:border-white/10"} p-3 active:scale-[.99] transition"><div class="flex items-start gap-2"><div class="min-w-0 flex-1"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">${compactDate(d)}</div><div class="font-extrabold text-[14px] leading-snug">${TR["d_"+x.day]?t("d_"+x.day):escapeHtml(String(x.day))}</div></div><span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${all?"bg-emerald-500 text-white":"bg-slate-100 dark:bg-white/10"}">${all?"✓ ":""}${x.done.length}/${tot}</span></div><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${escapeHtml(names)}</div></button>`;
+      }).join("")}</div><p class="text-[11px] text-slate-400 mt-2">${t("trHistHint")}</p>`
+    :`<p class="text-[13px] text-slate-500 dark:text-slate-400">${t("trHistEmpty")}</p>`;
+  const notes=[t("trGoal_"+goal),t("trProg")];
+  if(home)notes.push(t("trHomeNote"));
+  if(st.level==="beg"&&st.days>=5)notes.push(t("trBegNote"));
+  b.innerHTML=`<div class="space-y-4">
+    <section>${lbl(t("trDays"))}<div class="grid grid-cols-6 gap-1.5">${[1,2,3,4,5,6].map(n=>btn("trd",n,n,st.days===n)).join("")}</div></section>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <section>${lbl(t("trLevel"))}<div class="grid grid-cols-3 gap-1.5">${["beg","mid","adv"].map(v=>btn("trl",v,t("trLvl_"+v),st.level===v)).join("")}</div></section>
+      <section>${lbl(t("trPlace"))}<div class="grid grid-cols-2 gap-1.5">${["gym","home"].map(v=>btn("trp",v,t("trPlace_"+v),st.place===v)).join("")}</div></section>
+    </div>
+    <section>${lbl(t("trSplit"))}<select id="trSplit" class="w-full min-h-[48px] rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 font-bold text-[14px] outline-none focus:ring-2 focus:ring-emerald-500"><option value="auto" ${st.split==="auto"?"selected":""}>${t("trAuto")}</option>${opts.map(o=>`<option value="${o}" ${st.split===o?"selected":""}>${t("sp_"+o)}${o===rec?" ("+t("trRecTag")+")":""}</option>`).join("")}</select></section>
+    <div class="rounded-2xl border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50/70 dark:bg-emerald-500/10 p-3.5">
+      <div class="font-extrabold text-[14px] text-emerald-800 dark:text-emerald-300">${t("trRec",{n:st.days,s:t("sp_"+rec)})}</div>
+      <p class="text-[12px] font-semibold text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${t("trWhy_"+st.days)}</p>
+      ${sp!==rec?`<p class="text-[12px] font-bold text-amber-700 dark:text-amber-300 mt-2 leading-relaxed">${t("trChosen",{s:t("sp_"+sp),r:t("sp_"+rec)})}</p>`:""}
+      <p class="text-[12px] font-bold mt-2">${t("sp_"+sp)}: ${t("trFreq",{f:wkFreq(sp,st.days)})}</p>
+    </div>
+    <ul class="text-[12px] font-semibold text-slate-600 dark:text-slate-300 leading-relaxed list-disc ml-4 space-y-1">${notes.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div id="trDateRow" class="rounded-2xl border border-slate-200 dark:border-white/10 p-3.5">
+      ${lbl(t("trLogDate"))}
+      <div class="flex items-center gap-2"><input id="trDate" type="date" value="${trLogDate}" max="${todayStr()}" class="min-w-0 flex-1 min-h-[46px] rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 font-bold text-[15px] outline-none focus:ring-2 focus:ring-emerald-500"><button id="trDateToday" type="button" class="min-h-[46px] px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-[13px] active:scale-95 transition">${t("today")}</button></div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">${t("trLogHint")}</p>
+    </div>
+    <div class="space-y-2">${rows}</div>
+    <section>${lbl(t("trHistory"))}${hist}</section>
+    <p class="text-[12px] font-semibold text-slate-600 dark:text-slate-300 leading-relaxed">${t("trWarm")}</p>
+    <p class="text-[11px] text-slate-400 leading-relaxed">${t("trNote")}</p>
+  </div>`;
+  /* Kvačica: bilježi ili briše vježbu za izabrani datum */
+  b.querySelectorAll("[data-trx]").forEach(x=>x.onchange=()=>{
+    const [s,day,ex,total]=x.dataset.trx.split("|");
+    toggleTrainEx(trLogDate,+s,day,ex,+total,st.place);
+    renderTraining();
+  });
+  document.getElementById("trDate").onchange=(e)=>{
+    const v=e.target.value;
+    trLogDate=(/^\d{4}-\d{2}-\d{2}$/.test(v)&&v<=todayStr())?v:todayStr();
+    renderTraining();
+  };
+  document.getElementById("trDateToday").onclick=()=>{trLogDate=todayStr();renderTraining();};
+  b.querySelectorAll("[data-trh]").forEach(x=>x.onclick=()=>{
+    trLogDate=x.dataset.trh;
+    renderTraining();
+    document.getElementById("trDateRow").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  /* Ako izabrana podjela ne postoji za novi broj dana, vraća se na automatski izbor */
+  const upd=(patch)=>{
+    const s={...loadTraining(),...patch};
+    if(s.split!=="auto"&&!WK_OPTIONS[s.days].includes(s.split))s.split="auto";
+    saveTraining(s);renderTraining();
+  };
+  b.querySelectorAll("[data-trd]").forEach(x=>x.onclick=()=>upd({days:+x.dataset.trd}));
+  b.querySelectorAll("[data-trl]").forEach(x=>x.onclick=()=>upd({level:x.dataset.trl}));
+  b.querySelectorAll("[data-trp]").forEach(x=>x.onclick=()=>upd({place:x.dataset.trp}));
+  document.getElementById("trSplit").onchange=(e)=>upd({split:e.target.value});
+}
+function setupTraining(){
+  const b=document.getElementById("openTraining");
+  if(b)b.onclick=()=>{trLogDate=todayStr();renderTraining();openModal("trModal");};
+}
+
+/* =================== OPEN FOOD FACTS: PRETRAGA PO NAZIVU I BARKODU =================== */
+/* Pretraga se pokreće samo dugmetom (limit OFF-a: 10 pretraga i 15 proizvoda u minuti po korisniku). */
+const OFF_API="https://world.openfoodfacts.org";
+const OFF_FIELDS="code,product_name,brands,nutriments,serving_quantity";
+let offStopScan=null;
+/* Pretvara OFF proizvod u namirnicu (vrijednosti na 100 g ili 100 ml). Bez naziva, barkoda ili kalorija vraća null. */
+function offToFood(p){
+  const n=(p&&p.nutriments)||{};
+  const val=(k)=>{const v=n[k];return v==null||v===""?NaN:Number(v);};
+  let kcal=val("energy-kcal_100g");
+  if(!Number.isFinite(kcal)){const kj=Number.isFinite(val("energy-kj_100g"))?val("energy-kj_100g"):val("energy_100g");kcal=kj/4.184;}
+  const name=String((p&&p.product_name)||"").trim();
+  const code=String((p&&p.code)||"").replace(/\D/g,"");
+  if(!name||!code||!Number.isFinite(kcal)||kcal<0||kcal>950)return null;
+  const g=(k)=>{const x=val(k);return Number.isFinite(x)&&x>=0?Math.min(100,r1(x)):0;};
+  const brand=String(p.brands||"").split(",")[0].trim();
+  const f={id:"o"+code,name:(brand?name+" ("+brand+")":name).slice(0,80),category:"Gotova jela i ostalo",caloriesPer100g:Math.round(kcal),proteinPer100g:g("proteins_100g"),carbsPer100g:g("carbohydrates_100g"),fatPer100g:g("fat_100g"),barcode:code};
+  const sq=Number(p.serving_quantity);
+  if(sq>=1&&sq<=2000){f.unitLabel="1 porcija";f.gramsPerUnit=Math.round(sq);}
+  return f;
+}
+function offShow(html){const b=document.getElementById("offRes");if(b)b.innerHTML=html;}
+function offMsg(key){offShow(`<p class="text-[12px] font-bold text-slate-500 dark:text-slate-400 py-2 leading-relaxed">${t(key)}</p>`);}
+/* 404 znači da proizvod ne postoji u bazi (vraća null); ostale greške se bacaju */
+async function offFetch(url){
+  const r=await fetch(url);
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error("off "+r.status);
+  return r.json();
+}
+/* Dodaje proizvod u vlastite namirnice (ako već nije tu) i bira ga za unos */
+function offPick(f){
+  if(!customFoods.some(x=>x.id===f.id)){customFoods.push(f);saveCustom();}
+  offShow("");
+  document.getElementById("pickerSearch").value="";
+  renderCatOptions();renderFoodGrid();
+  selectFood(f.id);
+  toast(t("offAdded",{n:f.name}));
+}
+function offRender(foods){
+  if(!foods.length){offMsg("offNone");return;}
+  offShow(`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${foods.map((f,i)=>`<button type="button" data-off="${i}" class="text-left rounded-2xl border-2 border-slate-200 dark:border-white/10 p-3 active:scale-[.99] transition"><div class="flex items-center gap-2"><span class="font-bold text-[14px] line-clamp-1 mr-auto">${escapeHtml(f.name)}</span><span class="font-black text-[13px] whitespace-nowrap">${f.caloriesPer100g} <span class="text-[10px] font-bold">kcal</span></span></div><div class="text-[11px] font-semibold text-slate-400 mt-0.5">P${f.proteinPer100g} UH${f.carbsPer100g} M${f.fatPer100g} · ${f.barcode}</div></button>`).join("")}</div><p class="text-[10px] text-slate-400 mt-2 leading-relaxed">${t("offSrc")}</p>`);
+  document.querySelectorAll("#offRes [data-off]").forEach(b=>b.onclick=()=>offPick(foods[+b.dataset.off]));
+}
+async function offLookup(code){
+  offMsg("offWait");
+  try{
+    const j=await offFetch(`${OFF_API}/api/v2/product/${encodeURIComponent(code)}.json?fields=${OFF_FIELDS}`);
+    const f=j&&j.product?offToFood({...j.product,code:j.product.code||code}):null;
+    if(f)offPick(f);else offMsg("offNone");
+  }catch(e){offMsg("offErr");}
+}
+/* Tekst iz polja za pretragu: samo cifre (8–14) znače barkod, inače pretraga po nazivu */
+async function offSearch(){
+  if(offStopScan)offStopScan();
+  const q=document.getElementById("pickerSearch").value.trim();
+  if(q.length<2){offMsg("offEmpty");return;}
+  if(/^\d{8,14}$/.test(q)){offLookup(q);return;}
+  offMsg("offWait");
+  try{
+    const j=await offFetch(`${OFF_API}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&fields=${OFF_FIELDS}`);
+    offRender(((j&&j.products)||[]).map(p=>offToFood(p)).filter(Boolean).slice(0,12));
+  }catch(e){offMsg("offErr");}
+}
+/* Skeniranje kamerom: slika se obrađuje na uređaju, šalje se samo broj barkoda */
+async function offScan(){
+  if(offStopScan)offStopScan();
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});}
+  catch(e){offMsg("offNoCam");return;}
+  let on=true;
+  offStopScan=()=>{on=false;offStopScan=null;stream.getTracks().forEach(tr=>tr.stop());};
+  offShow(`<div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10"><video id="offVideo" playsinline muted class="w-full max-h-[260px] object-cover bg-black"></video><button id="offCancel" type="button" class="w-full min-h-[46px] font-bold text-[13px]">${t("cancel")}</button></div>`);
+  document.getElementById("offCancel").onclick=()=>{if(offStopScan)offStopScan();offShow("");};
+  try{
+    const v=document.getElementById("offVideo");
+    v.srcObject=stream;await v.play();
+    const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
+    const tick=async()=>{
+      if(!on)return;
+      try{
+        const r=await det.detect(v);
+        const code=r.length?String(r[0].rawValue||"").replace(/\D/g,""):"";
+        if(code&&on){offStopScan();offLookup(code);return;}
+      }catch(e){}
+      setTimeout(tick,350);
+    };
+    tick();
+  }catch(e){if(offStopScan)offStopScan();offMsg("offNoCam");}
+}
+function setupOff(){
+  const s=document.getElementById("offSearchBtn"),c=document.getElementById("offScanBtn");
+  if(!s||!c)return;
+  s.onclick=offSearch;
+  /* Dugme za skeniranje se prikazuje samo ako pregledač podržava čitanje barkoda */
+  if("BarcodeDetector" in window&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)c.onclick=offScan;
+  else c.classList.add("hidden");
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&offStopScan){offStopScan();offShow("");}});
+}
+
 /* =================== KRUŽNI MENI: BRZE OPCIJE =================== */
 const FAB_ICONS={
   today:"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1",
@@ -4316,6 +4997,10 @@ function setupFab(){
   btn.onclick=()=>{list.classList.contains("hidden")?open():close();};
   bd.onclick=close;
   list.querySelectorAll("[data-fab]").forEach(b=>b.onclick=()=>{close();actions[+b.dataset.fab][2]();});
+  /* Kad je otvoreno polje za unos (tastatura), + dugme se sakrije */
+  const inputSel="input:not([type=checkbox]):not([type=range]):not([type=button]),textarea,select";
+  document.addEventListener("focusin",(e)=>{if(e.target.matches&&e.target.matches(inputSel))document.body.classList.add("kbd");});
+  document.addEventListener("focusout",()=>{setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches(inputSel)))document.body.classList.remove("kbd");},150);});
 }
 
 /* =================== INSTALACIJA + OFFLINE =================== */
@@ -4368,6 +5053,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   updateProgramSub();
   setupMenu();
   setupHub();
+  setupWater();
+  setupTraining();
+  setupOff();
   setupFab();
   document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 
