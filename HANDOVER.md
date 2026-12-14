@@ -37,8 +37,13 @@ Sačuvana je puna kompatibilnost sa postojećim ključevima:
 - Skeniranje barkoda kamerom (`BarcodeDetector`).
 - Tačan izgled na manjim ekranima i kompatibilnost sa starim `localStorage` unosima iz prethodne verzije.
 
-## Otvoreno / sljedeći koraci
-1. Zamijeniti `index.html` na GitHubu (`dejanbplusl-cloud/formalab`, grana `main`) i sačekati Vercel deploy (`formalab3.vercel.app`). Prije zamjene sačuvati sigurnosnu kopiju trenutnog `index.html`.
+- **Prilagodba za telefon (bez lijevog-desnog skrolovanja)**:
+  - `html, body` sa `max-width:100%; overflow-x:clip`, `touch-action:manipulation`, `min-width:0` na grid/flex djeci i svim `input`/`select` poljima.
+  - Zbijeno zaglavlje (`headerDateLabel()` prikazuje `DD.MM.` u tekućoj godini, `#todayBtn` se sakriva kad je već izabran „Danas“, `<input type="date">` ograničen sa `overflow-hidden`).
+  - Kartica Voda (`grid-cols-2 sm:grid-cols-4`, prelom u redu za ručni unos), polje za količinu (`flex-wrap`), 3-kolonske forme (`grid-cols-1 min-[360px]:grid-cols-3`), modali (`max-height:92dvh`, `overflow-x:hidden`) i automatsko sakrivanje `+` dugmeta kad je otvorena tastatura (`body.kbd`).
+
+## Otvoreno / sljedeći koraci (Vercel + GitHub opcija A)
+1. Commit `index.html` i `HANDOVER.md` na granu `main` u repozitoriju `dejanbplusl-cloud/formalab` → Vercel automatski objavljuje na `https://formalab3.vercel.app`.
 2. Provjeriti na Vercelu jesu li postavljene varijable `STRIPE_SECRET_KEY` i `LICENSE_SECRET` (pa Redeploy).
 3. Provjeriti u Firebase konzoli jesu li objavljena `firestore.rules` pravila i autorizovane domene (`formalab3.vercel.app`).
-4. Testirati na telefonu: registraciju, 10-dnevni banner/zaključavanje, plan treninga i kvačice, Open Food Facts pretragu na dugme.
+4. Testirati na telefonu: da nema pomjeranja lijevo-desno, registraciju, 10-dnevni banner/zaključavanje, izbor deficita/suficita, plan treninga i Open Food Facts pretragu na dugme.

@@ -21,9 +21,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 </style>
 <style>
+  *,*::before,*::after{box-sizing:border-box}
   *{font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth}
-  body{-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  html{scroll-behavior:smooth;max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%}
+  body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none;touch-action:manipulation;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  .grid>*,main>section,header,footer{min-width:0}
+  input,select,textarea{max-width:100%;min-width:0}
+  button,a,label{touch-action:manipulation}
   ::-webkit-scrollbar{width:10px;height:10px}
   ::-webkit-scrollbar-track{background:transparent}
   ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px;border:2px solid transparent;background-clip:content-box}
@@ -61,9 +65,10 @@
   .bottomnav{padding-bottom:env(safe-area-inset-bottom)}
   details>summary{list-style:none;cursor:pointer}
   details>summary::-webkit-details-marker{display:none}
-  .modal-root{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .modal-root{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow-x:clip}
   .modal-root.hidden{display:none !important}
-  .modal-panel{width:100%;max-height:92vh;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;padding:20px 20px calc(44px + env(safe-area-inset-bottom));position:relative;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+  .modal-panel{width:100%;max-width:100%;max-height:92vh;max-height:92dvh;overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:24px 24px 0 0;padding:18px 16px calc(44px + env(safe-area-inset-bottom));position:relative;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+  @media(min-width:480px){.modal-panel{padding:20px 20px calc(44px + env(safe-area-inset-bottom))}}
   .dark .modal-panel{background:#111927;border:1px solid rgba(255,255,255,.1)}
   .modal-x{min-width:40px;min-height:40px;border-radius:12px;background:#f1f5f9;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:auto;cursor:pointer}
   .dark .modal-x{background:rgba(255,255,255,.06)}
@@ -87,17 +92,17 @@
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-emerald-500/20">
 
 <!-- ================= HEADER ================= -->
-<header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10">
-  <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <button id="menuBtn" type="button" aria-label="Menu" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center shrink-0 transition cursor-pointer">
+<header class="sticky top-0 z-40 w-full bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10">
+  <div class="max-w-6xl mx-auto px-2.5 sm:px-6 min-h-14 py-1.5 flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+    <div class="flex items-center gap-2 min-w-0 flex-1">
+      <button id="menuBtn" type="button" aria-label="Menu" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center shrink-0 transition cursor-pointer">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <a href="#pregled" class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black flex items-center justify-center shadow-sm shadow-emerald-500/30 shrink-0 text-base">F</div>
-        <div class="min-w-0">
-          <div class="font-extrabold tracking-tight text-base sm:text-lg leading-tight truncate">Forma<span class="text-emerald-600 dark:text-emerald-400">Lab</span></div>
-          <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+      <a href="#pregled" class="flex items-center gap-2 min-w-0 flex-1">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black flex items-center justify-center shadow-sm shadow-emerald-500/30 shrink-0 text-sm sm:text-base">F</div>
+        <div class="min-w-0 flex-1">
+          <div class="font-extrabold tracking-tight text-sm sm:text-lg leading-tight truncate">Forma<span class="text-emerald-600 dark:text-emerald-400">Lab</span></div>
+          <div class="flex items-center gap-1 text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 min-w-0">
             <span id="saveDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
             <span id="saveLine" class="truncate">—</span>
           </div>
@@ -105,20 +110,20 @@
       </a>
     </div>
 
-    <div class="flex items-center gap-2">
-      <button id="installBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold hover:opacity-90 transition cursor-pointer shadow-sm">Instaliraj</button>
-      <div class="flex items-center gap-1 bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 rounded-xl p-1">
-        <button id="prevDayBtn" type="button" aria-label="Previous day" class="w-8 h-8 rounded-lg hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
+    <div class="flex items-center gap-1.5 shrink-0 max-w-full">
+      <button id="installBtn" type="button" class="hidden px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] sm:text-xs font-extrabold hover:opacity-90 transition cursor-pointer shadow-sm shrink-0">Instaliraj</button>
+      <div class="flex items-center gap-0.5 sm:gap-1 bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 rounded-xl p-0.5 sm:p-1 shrink-0">
+        <button id="prevDayBtn" type="button" aria-label="Previous day" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <label class="relative px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-white/10 text-xs font-bold cursor-pointer flex items-center gap-1.5 transition">
+        <label class="relative px-1.5 sm:px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-white/10 text-[11px] sm:text-xs font-bold cursor-pointer flex items-center transition overflow-hidden min-w-0 whitespace-nowrap">
           <span id="dateLabel">—</span>
-          <input id="dateInput" type="date" class="absolute inset-0 opacity-0 cursor-pointer w-full">
+          <input id="dateInput" type="date" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
         </label>
-        <button id="nextDayBtn" type="button" aria-label="Next day" class="w-8 h-8 rounded-lg hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
+        <button id="nextDayBtn" type="button" aria-label="Next day" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
-        <button id="todayBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-emerald-500 text-white text-[11px] font-extrabold hover:opacity-90 transition cursor-pointer"><span id="dateBadge" data-i18n="today">Danas</span></button>
+        <button id="todayBtn" type="button" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 dark:bg-emerald-500 text-white text-[10.5px] sm:text-[11px] font-extrabold hover:opacity-90 transition cursor-pointer shrink-0 whitespace-nowrap"><span id="dateBadge" data-i18n="today">Danas</span></button>
       </div>
 
       <!-- Skriveni elementi u headeru (logika u postavkama) -->
@@ -271,7 +276,7 @@
     </div>
     <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="quickDesc">Upiši slobodnim tekstom, npr. „2 jaja, 150g pileća prsa na tavi, 5g ulja“.</p>
     <div class="flex flex-col sm:flex-row gap-2">
-      <input id="quickInput" type="text" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm outline-none focus:border-emerald-500" placeholder="npr. 2 jaja, 200g riže, 1 banana">
+      <input id="quickInput" type="text" class="flex-1 min-w-0 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm outline-none focus:border-emerald-500" placeholder="npr. 2 jaja, 200g riže, 1 banana">
       <button id="quickParseBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer hover:opacity-90 shrink-0" data-i18n="quickBtn">Analiziraj</button>
     </div>
     <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -302,7 +307,7 @@
     <div class="space-y-2.5">
       <label class="block text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="pickerDesc">1. Nađi namirnicu u bazi ili potraži na Open Food Facts</label>
       <div class="flex flex-col sm:flex-row gap-2">
-        <input id="pickerSearch" type="search" autocomplete="off" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm outline-none focus:border-emerald-500" placeholder="Naziv namirnice ili barkod...">
+        <input id="pickerSearch" type="search" autocomplete="off" class="flex-1 min-w-0 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm outline-none focus:border-emerald-500" placeholder="Naziv namirnice ili barkod...">
         <button id="offSearchBtn" type="button" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer shrink-0 shadow-xs transition">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
           <span id="offBtnLbl">Traži u Open Food Facts</span>
@@ -322,7 +327,7 @@
       </div>
 
       <div class="flex flex-wrap gap-1.5 items-center">
-        <select id="pickerCat" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold outline-none"></select>
+        <select id="pickerCat" class="max-w-full min-w-0 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold outline-none"></select>
         <span id="pickerCount" class="text-[11px] text-slate-400 ml-auto"></span>
       </div>
     </div>
@@ -366,10 +371,10 @@
           <label id="qtyLbl" class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="qtyLbl">Količina</label>
           <span id="qtyHint" class="text-[11px] text-slate-400"></span>
         </div>
-        <div class="flex items-center gap-2 mt-1.5">
-          <input id="qtyInput" type="number" min="1" step="5" value="100" inputmode="decimal" class="w-28 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-sm font-bold outline-none">
+        <div class="flex flex-wrap items-center gap-2 mt-1.5">
+          <input id="qtyInput" type="number" min="1" step="5" value="100" inputmode="decimal" class="w-24 sm:w-28 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-sm font-bold outline-none">
           <span id="qtyUnit" class="text-xs font-bold text-slate-500">g</span>
-          <div id="qtyPresets" class="flex flex-wrap gap-1.5 flex-1"></div>
+          <div id="qtyPresets" class="flex flex-wrap gap-1.5 flex-1 min-w-0"></div>
         </div>
       </div>
 
@@ -434,10 +439,10 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-3 gap-2.5">
-    <div><label class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="age">Starost</label><input id="age" type="number" min="10" max="100" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-sm"><span class="text-[10px] text-slate-400" data-i18n="years">godine</span></div>
-    <div><label class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="height">Visina</label><input id="height" type="number" min="120" max="230" inputmode="decimal" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-sm"><span class="text-[10px] text-slate-400">cm</span></div>
-    <div><label class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="weight">Kilaža</label><input id="weight" type="number" min="30" max="250" step="0.5" inputmode="decimal" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-sm"><span class="text-[10px] text-slate-400">kg</span></div>
+  <div class="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2">
+    <div><label class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="age">Starost</label><input id="age" type="number" min="10" max="100" inputmode="numeric" class="w-full mt-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-sm"><span class="text-[10px] text-slate-400" data-i18n="years">godine</span></div>
+    <div><label class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="height">Visina</label><input id="height" type="number" min="120" max="230" inputmode="decimal" class="w-full mt-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-sm"><span class="text-[10px] text-slate-400">cm</span></div>
+    <div><label class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="weight">Kilaža</label><input id="weight" type="number" min="30" max="250" step="0.5" inputmode="decimal" class="w-full mt-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-sm"><span class="text-[10px] text-slate-400">kg</span></div>
   </div>
 
   <div>
@@ -516,7 +521,7 @@
       <div class="rounded-xl bg-white dark:bg-slate-900 p-2"><div class="text-slate-400" data-i18n="fat">Masti</div><b id="autoFat" class="font-black">—</b>g</div>
     </div>
     <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="customMacrosCheck" type="checkbox"> <span data-i18n="customMacrosLbl">Želim prilagođene makroe</span></label>
-    <div id="customMacrosWrap" class="hidden grid-cols-3 gap-2">
+    <div id="customMacrosWrap" class="hidden grid-cols-1 min-[360px]:grid-cols-3 gap-2">
       <div><label class="text-[11px] text-slate-400">Prot.</label><input id="customProt" type="number" min="0" inputmode="decimal" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xs font-bold"></div>
       <div><label class="text-[11px] text-slate-400">UH</label><input id="customCarb" type="number" min="0" inputmode="decimal" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xs font-bold"></div>
       <div><label class="text-[11px] text-slate-400" data-i18n="fat">Masti</label><input id="customFat" type="number" min="0" inputmode="decimal" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xs font-bold"></div>
@@ -704,8 +709,8 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-4 space-y-2">
       <label class="text-xs font-bold" id="pwVoucherLbl">Imaš gutschein?</label>
       <div class="flex gap-2">
-        <input id="pwCode" type="text" placeholder="NPR. ABCD-EFGH-JKMN-PQRS" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold uppercase">
-        <button id="pwRedeem" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Aktiviraj</button>
+        <input id="pwCode" type="text" placeholder="NPR. ABCD-EFGH-JKMN-PQRS" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold uppercase">
+        <button id="pwRedeem" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold cursor-pointer shrink-0">Aktiviraj</button>
       </div>
       <p id="pwVouchMsg" class="text-xs text-slate-500"></p>
     </div>
@@ -717,17 +722,17 @@
 </div>
 
 <!-- MOBILNA DONJA TRAKA -->
-<nav class="bottomnav fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200/80 dark:border-white/10 grid grid-cols-5 text-[10px] font-bold">
-  <a href="#pregled" class="py-2 flex flex-col items-center gap-0.5 text-emerald-600 dark:text-emerald-400"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M9 21V12h6v9"/></svg><span data-i18n="navHome">Početna</span></a>
-  <a href="#unos" class="py-2 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg><span data-i18n="navAdd">Unos</span></a>
-  <a href="#dnevnik" class="py-2 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="navLog">Dnevnik</span></a>
-  <button id="navDbBtn" type="button" class="py-2 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 cursor-pointer"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span data-i18n="navDb">Baza</span></button>
-  <button id="navMoreBtn" type="button" class="py-2 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 cursor-pointer"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="navMore">Više</span></button>
+<nav class="bottomnav fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200/80 dark:border-white/10 grid grid-cols-5 text-[10px] font-bold overflow-hidden">
+  <a href="#pregled" class="py-2 px-0.5 min-w-0 flex flex-col items-center gap-0.5 text-emerald-600 dark:text-emerald-400"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M9 21V12h6v9"/></svg><span class="truncate max-w-full" data-i18n="navHome">Početna</span></a>
+  <a href="#unos" class="py-2 px-0.5 min-w-0 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg><span class="truncate max-w-full" data-i18n="navAdd">Unos</span></a>
+  <a href="#dnevnik" class="py-2 px-0.5 min-w-0 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg><span class="truncate max-w-full" data-i18n="navLog">Dnevnik</span></a>
+  <button id="navDbBtn" type="button" class="py-2 px-0.5 min-w-0 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 cursor-pointer"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="truncate max-w-full" data-i18n="navDb">Baza</span></button>
+  <button id="navMoreBtn" type="button" class="py-2 px-0.5 min-w-0 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 cursor-pointer"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg><span class="truncate max-w-full" data-i18n="navMore">Više</span></button>
 </nav>
 
 <!-- KRUŽNI + MENI -->
 <div id="fabBackdrop" class="fixed inset-0 z-34 hidden bg-slate-900/25 backdrop-blur-[1px]"></div>
-<div id="fabWrap" class="fixed right-4 bottom-20 lg:right-6 lg:bottom-6 z-35 flex flex-col items-end gap-2">
+<div id="fabWrap" class="fixed right-3.5 bottom-20 lg:right-6 lg:bottom-6 z-35 flex flex-col items-end gap-2">
   <div id="fabList" class="hidden flex-col items-end gap-2"></div>
   <button id="fabBtn" type="button" aria-label="Quick actions" class="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/35 flex items-center justify-center transition cursor-pointer">
     <svg id="fabIcon" class="w-6 h-6 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
@@ -735,7 +740,7 @@
 </div>
 
 <input id="importInput" type="file" accept="application/json,.json" class="hidden">
-<div id="toastWrap" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-100 space-y-2 pointer-events-none"></div>
+<div id="toastWrap" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-100 w-[calc(100vw-24px)] max-w-sm flex flex-col items-center space-y-2 pointer-events-none"></div>
 
 <!-- Firebase Compat SDK (za autentifikaciju i Cloud Firestore sync) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1420,18 +1425,18 @@ function renderWater(){
       <label class="font-bold text-slate-600 dark:text-slate-300 shrink-0">${escapeHtml(t("wTrain"))}</label>
       <select id="waterTrainSel" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold outline-none">${opts}</select>
     </div>
-    <div class="flex gap-2">
-      <input id="waterManualIn" type="number" min="1" step="10" inputmode="decimal" placeholder="${escapeHtml(t("wAddPh"))}" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold outline-none">
-      <select id="waterUnitSel" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold outline-none">
+    <div class="flex flex-wrap sm:flex-nowrap gap-2">
+      <input id="waterManualIn" type="number" min="1" step="10" inputmode="decimal" placeholder="${escapeHtml(t("wAddPh"))}" class="flex-1 min-w-[90px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold outline-none">
+      <select id="waterUnitSel" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold outline-none shrink-0">
         <option value="1">ml</option><option value="100">dl</option><option value="1000">l</option>
       </select>
-      <button id="waterManualBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold cursor-pointer">${escapeHtml(t("wAdd"))}</button>
+      <button id="waterManualBtn" type="button" class="px-3.5 sm:px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold cursor-pointer shrink-0">${escapeHtml(t("wAdd"))}</button>
     </div>
-    <div class="grid grid-cols-4 gap-2">
-      <button type="button" data-wq="150" class="py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:bg-sky-50 cursor-pointer">+150 ml</button>
-      <button type="button" data-wq="250" class="py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:bg-sky-50 cursor-pointer">+250 ml</button>
-      <button type="button" data-wq="500" class="py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:bg-sky-50 cursor-pointer">+500 ml</button>
-      <button id="waterUndoBtn" type="button" class="py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-bold hover:bg-slate-100 cursor-pointer">${escapeHtml(t("wUndo"))}</button>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button type="button" data-wq="150" class="py-2 px-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:bg-sky-50 cursor-pointer truncate">+150 ml</button>
+      <button type="button" data-wq="250" class="py-2 px-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:bg-sky-50 cursor-pointer truncate">+250 ml</button>
+      <button type="button" data-wq="500" class="py-2 px-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:bg-sky-50 cursor-pointer truncate">+500 ml</button>
+      <button id="waterUndoBtn" type="button" class="py-2 px-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-bold hover:bg-slate-100 cursor-pointer truncate">${escapeHtml(t("wUndo"))}</button>
     </div>`;
   document.getElementById("waterTrainSel").onchange=(e)=>{
     if(!water[selectedDate])water[selectedDate]={ml:0,hist:[],trainMin:0,u:Date.now()};
@@ -1924,11 +1929,20 @@ function setupPicker(){
 <script>
 "use strict";
 /* =================== DASHBOARD, DATUM, PROFIL =================== */
+function headerDateLabel(s){
+  if(s===todayStr())return t("today");
+  if(s===addDaysStr(todayStr(),-1))return t("yesterday");
+  const p=String(s||"").split("-").map(Number);
+  const cy=new Date().getFullYear();
+  return p[0]===cy?`${p[2]}.${p[1]}.`:`${p[2]}.${p[1]}.${p[0]}.`;
+}
 function renderDate(){
-  const lbl=document.getElementById("dateLabel"),inp=document.getElementById("dateInput"),badge=document.getElementById("dateBadge");
-  if(lbl)lbl.textContent=compactDate(selectedDate);
+  const lbl=document.getElementById("dateLabel"),inp=document.getElementById("dateInput"),badge=document.getElementById("dateBadge"),tb=document.getElementById("todayBtn");
+  const isT=selectedDate===todayStr();
+  if(lbl)lbl.textContent=headerDateLabel(selectedDate);
   if(inp)inp.value=selectedDate;
-  if(badge)badge.textContent=selectedDate===todayStr()?t("today"):compactDate(selectedDate);
+  if(badge)badge.textContent=t("today");
+  if(tb)tb.classList.toggle("hidden",isT);
 }
 function renderDashboard(){
   const tot=dayTotals(selectedDate),target=Math.round(activeTarget()),m=macroTargets();
@@ -2265,10 +2279,10 @@ function renderTraining(){
             ${exs.map((ex,ei)=>{
               const chk=!!doneArr[ei];
               const nm=lang==="de"?ex[1]:lang==="en"?ex[2]:ex[0];
-              return `<label class="flex items-center gap-2.5 rounded-xl p-2 cursor-pointer transition ${chk?"bg-emerald-50/70 dark:bg-emerald-500/10 line-through opacity-75":"bg-slate-50 dark:bg-white/5 hover:bg-slate-100"}">
-                <input type="checkbox" data-trex="${escapeHtml(dk)}|${ei}|${exs.length}|${escapeHtml(sp)}" ${chk?"checked":""} class="w-4 h-4 accent-emerald-500">
-                <span class="flex-1 text-xs font-bold">${escapeHtml(nm)}</span>
-                <span class="text-[11px] text-slate-500 shrink-0">${setsCount}×${escapeHtml(ex[3])} · ${ex[4]}s ${escapeHtml(t("trRest"))}</span>
+              return `<label class="flex items-start sm:items-center gap-2.5 rounded-xl p-2 cursor-pointer transition ${chk?"bg-emerald-50/70 dark:bg-emerald-500/10 line-through opacity-75":"bg-slate-50 dark:bg-white/5 hover:bg-slate-100"}">
+                <input type="checkbox" data-trex="${escapeHtml(dk)}|${ei}|${exs.length}|${escapeHtml(sp)}" ${chk?"checked":""} class="w-4 h-4 mt-0.5 sm:mt-0 accent-emerald-500 shrink-0">
+                <span class="flex-1 min-w-0 text-xs font-bold leading-snug break-words">${escapeHtml(nm)}</span>
+                <span class="text-[11px] text-slate-500 shrink-0 whitespace-nowrap">${setsCount}×${escapeHtml(ex[3])} · ${ex[4]}s</span>
               </label>`;
             }).join("")}
           </div>
@@ -2277,7 +2291,7 @@ function renderTraining(){
     </div>
 
     <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 space-y-2">
-      <div class="flex items-center justify-between"><h4 class="font-extrabold text-sm">${escapeHtml(t("trHistory"))}</h4><span class="text-[11px] text-slate-400">${escapeHtml(t("trHistHint"))}</span></div>
+      <div class="flex flex-wrap items-center justify-between gap-1"><h4 class="font-extrabold text-sm">${escapeHtml(t("trHistory"))}</h4><span class="text-[11px] text-slate-400">${escapeHtml(t("trHistHint"))}</span></div>
       ${histDates.length?`<div class="space-y-1">${histDates.map(d=>{
         const its=(trainLog[d].items||[]).filter(x=>(x.done||[]).some(Boolean));
         const sum=its.map(x=>`${t(x.day)} (${(x.done||[]).filter(Boolean).length}/${x.n})`).join(", ");
@@ -2407,7 +2421,7 @@ function renderTodayPlan(){
     <p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">${escapeHtml(tdOnlyRem?t("tdBasisRem",{k:B.remTarget,p:B.mac.prot,c:B.mac.carb,f:B.mac.fat}):t("tdBasisFull",{k:B.fullTarget}))}${B.note?" • "+escapeHtml(B.note):""}</p>
     <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="tdVeg" type="checkbox" ${tdVeg?"checked":""}> ${escapeHtml(t("tdVegLbl"))}</label>
     <div class="space-y-2">${cards}</div>
-    <div class="rounded-xl bg-slate-50 dark:bg-white/5 p-3 flex justify-between text-xs font-extrabold"><span>${escapeHtml(t("tdSum"))}:</span><span>${round(tot.kcal)} / ${fmt(B.remTarget)} kcal (P ${r1(tot.p)}g · UH ${r1(tot.c)}g · M ${r1(tot.f)}g)</span></div>
+    <div class="rounded-xl bg-slate-50 dark:bg-white/5 p-3 flex flex-wrap justify-between gap-1 text-xs font-extrabold"><span>${escapeHtml(t("tdSum"))}:</span><span>${round(tot.kcal)} / ${fmt(B.remTarget)} kcal (P ${r1(tot.p)}g · UH ${r1(tot.c)}g · M ${r1(tot.f)}g)</span></div>
     <div class="flex gap-2"><button id="tdAddBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">${escapeHtml(t("tdAddAll"))}</button><button id="tdNewBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold cursor-pointer">${escapeHtml(t("tdNew"))}</button></div>`;
   body.querySelectorAll("[data-tdp]").forEach(b=>b.onclick=()=>{tdPlan.items[+b.dataset.tdp].p=Math.min(3,tdPlan.items[+b.dataset.tdp].p+0.5);renderTodayPlan();});
   body.querySelectorAll("[data-tdm]").forEach(b=>b.onclick=()=>{tdPlan.items[+b.dataset.tdm].p=Math.max(0.5,tdPlan.items[+b.dataset.tdm].p-0.5);renderTodayPlan();});
@@ -2443,7 +2457,7 @@ function renderMealPlan(){
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${(mealPlan.days||[]).map(d=>`
       <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 space-y-1.5 text-xs">
         <div class="font-extrabold text-sm text-emerald-600">Dan ${d.day}</div>
-        ${d.items.map(it=>{const r=RECIPES.find(x=>x.id===it.id);if(!r)return "";const n=rcCompute(r);return `<div class="flex justify-between py-1 border-b border-slate-100 dark:border-white/5"><span><b class="text-slate-400">${escapeHtml(mealName(it.meal))}:</b> ${escapeHtml(rcName(r))} (${it.p}×)</span><b>${round(n.kcal*it.p)} kcal</b></div>`;}).join("")}
+        ${d.items.map(it=>{const r=RECIPES.find(x=>x.id===it.id);if(!r)return "";const n=rcCompute(r);return `<div class="flex justify-between gap-2 py-1 border-b border-slate-100 dark:border-white/5"><span class="min-w-0 break-words"><b class="text-slate-400">${escapeHtml(mealName(it.meal))}:</b> ${escapeHtml(rcName(r))} (${it.p}×)</span><b class="shrink-0">${round(n.kcal*it.p)} kcal</b></div>`;}).join("")}
       </div>`).join("")}</div>`;
   document.getElementById("plGenBtn").onclick=plGenerate;
 }
@@ -2456,8 +2470,8 @@ function renderFoodGrid(){
   const pool=searchPool();
   body.innerHTML=`
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <input id="dbSearch" type="search" placeholder="Pretraži bazu…" class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs outline-none">
-      <button id="dbAddCustomBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">${escapeHtml(t("addCustomBtn"))}</button>
+      <input id="dbSearch" type="search" placeholder="Pretraži bazu…" class="flex-1 min-w-0 w-full sm:w-auto px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs outline-none">
+      <button id="dbAddCustomBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold cursor-pointer shrink-0">${escapeHtml(t("addCustomBtn"))}</button>
     </div>
     <div id="dbGridList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[55vh] overflow-y-auto"></div>`;
   const draw=()=>{
@@ -3103,8 +3117,8 @@ function renderAccountBody(){
     <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 space-y-2">
       <label class="text-xs font-bold">${escapeHtml(t("pfVoucherLbl"))}</label>
       <div class="flex gap-2">
-        <input id="pfCode" type="text" placeholder="NPR. ABCD-EFGH-JKMN-PQRS" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold uppercase">
-        <button id="pfRedeem" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">${escapeHtml(t("pfActivate"))}</button>
+        <input id="pfCode" type="text" placeholder="NPR. ABCD-EFGH-JKMN-PQRS" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold uppercase">
+        <button id="pfRedeem" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold cursor-pointer shrink-0">${escapeHtml(t("pfActivate"))}</button>
       </div>
       <p id="pfVouchMsg" class="text-xs text-slate-500"></p>
     </div>
@@ -3129,7 +3143,7 @@ async function renderAdminArea(){
   el.classList.remove("hidden");
   el.innerHTML=`
     <h4 class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">Admin konzola</h4>
-    <div class="flex gap-2 text-xs">
+    <div class="flex flex-wrap gap-2 text-xs">
       <select id="adPlan" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border font-bold"><option value="6m">6m</option><option value="1y">1y</option><option value="lifetime">lifetime</option></select>
       <button id="adGenBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer">Napravi gutschein</button>
       <button id="adLoadBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/10 font-bold cursor-pointer">Učitaj zahtjeve &amp; kodove</button>
@@ -3211,10 +3225,10 @@ function setupOnboard(){
           <button id="obSexM" type="button">${escapeHtml(t("male"))}</button>
           <button id="obSexF" type="button">${escapeHtml(t("female"))}</button>
         </div>
-        <div class="grid grid-cols-3 gap-2 text-xs">
-          <div><label class="font-bold">${escapeHtml(t("age"))}</label><input id="obAge" type="number" min="10" max="100" inputmode="numeric" value="${profile.age}" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
-          <div><label class="font-bold">${escapeHtml(t("height"))} (cm)</label><input id="obHeight" type="number" min="120" max="230" inputmode="decimal" value="${profile.height}" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
-          <div><label class="font-bold">${escapeHtml(t("weight"))} (kg)</label><input id="obWeight" type="number" min="30" max="250" step="0.5" inputmode="decimal" value="${profile.weight}" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
+        <div class="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 text-xs">
+          <div><label class="font-bold">${escapeHtml(t("age"))}</label><input id="obAge" type="number" min="10" max="100" inputmode="numeric" value="${profile.age}" class="w-full mt-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
+          <div><label class="font-bold">${escapeHtml(t("height"))} (cm)</label><input id="obHeight" type="number" min="120" max="230" inputmode="decimal" value="${profile.height}" class="w-full mt-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
+          <div><label class="font-bold">${escapeHtml(t("weight"))} (kg)</label><input id="obWeight" type="number" min="30" max="250" step="0.5" inputmode="decimal" value="${profile.weight}" class="w-full mt-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
         </div>
         <div class="space-y-2 text-xs">
           <label class="font-bold text-slate-500 dark:text-slate-400">${escapeHtml(t("goal"))}</label>
@@ -3400,6 +3414,9 @@ function setupModals(){
     }
   });
   const tb=document.getElementById("trialBanner");if(tb)tb.onclick=openAccount;
+  /* Sakrij plutajuće + dugme dok je otvorena tastatura na telefonu */
+  document.addEventListener("focusin",(e)=>{if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))document.body.classList.add("kbd");});
+  document.addEventListener("focusout",()=>{setTimeout(()=>{const a=document.activeElement;if(!a||!/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))document.body.classList.remove("kbd");},120);});
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
