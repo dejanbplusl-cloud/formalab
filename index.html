@@ -24,11 +24,16 @@
   *,*::before,*::after{box-sizing:border-box}
   *{font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
   html{scroll-behavior:smooth;max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%}
-  body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none;touch-action:manipulation;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none;touch-action:manipulation;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom);
+    background-image:radial-gradient(900px 420px at 85% -120px,rgba(16,185,129,.10),transparent 65%),radial-gradient(700px 380px at -10% 80px,rgba(20,184,166,.07),transparent 65%);
+    background-attachment:fixed}
+  .dark body{background-image:radial-gradient(900px 420px at 85% -120px,rgba(16,185,129,.14),transparent 65%),radial-gradient(700px 380px at -10% 80px,rgba(14,165,233,.08),transparent 65%)}
   .grid>*,main>section,header,footer{min-width:0}
+  main>section,#pickerSelected{scroll-margin-top:76px}
   input,select,textarea{max-width:100%;min-width:0}
   button,a,label{touch-action:manipulation}
-  ::-webkit-scrollbar{width:10px;height:10px}
+  .tnum{font-variant-numeric:tabular-nums}
+  ::-webkit-scrollbar{width:8px;height:8px}
   ::-webkit-scrollbar-track{background:transparent}
   ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px;border:2px solid transparent;background-clip:content-box}
   .dark ::-webkit-scrollbar-thumb{background:#334155;border-radius:99px;border:2px solid transparent;background-clip:content-box}
@@ -67,7 +72,8 @@
   details>summary::-webkit-details-marker{display:none}
   .modal-root{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow-x:clip}
   .modal-root.hidden{display:none !important}
-  .modal-panel{width:100%;max-width:100%;max-height:92vh;max-height:92dvh;overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:24px 24px 0 0;padding:18px 16px calc(44px + env(safe-area-inset-bottom));position:relative;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+  .modal-panel{width:100%;max-width:100%;max-height:92vh;max-height:92dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;border-radius:24px 24px 0 0;padding:14px 16px calc(44px + env(safe-area-inset-bottom));position:relative;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+  @media(max-width:639px){.modal-panel::before{content:"";display:block;width:36px;height:4px;border-radius:99px;background:rgba(148,163,184,.45);margin:0 auto 12px}}
   @media(min-width:480px){.modal-panel{padding:20px 20px calc(44px + env(safe-area-inset-bottom))}}
   .dark .modal-panel{background:#111927;border:1px solid rgba(255,255,255,.1)}
   .modal-x{min-width:40px;min-height:40px;border-radius:12px;background:#f1f5f9;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:auto;cursor:pointer}
@@ -77,9 +83,14 @@
     .modal-panel{max-width:480px;border-radius:24px}
     .modal-panel.wide{max-width:960px}
     .modal-panel.med{max-width:680px}
+    .modal-panel.ob{max-width:540px}
   }
   /* Zaključano (probni period istekao, nema licence): vidi se samo ekran za otključavanje */
-  body.locked>header,body.locked>main,body.locked>nav,body.locked>#fabWrap,body.locked>#fabBackdrop,body.locked>#sideMenu{display:none !important}
+  body.locked>header,body.locked>main,body.locked>nav,body.locked>#fabWrap,body.locked>#fabBackdrop,body.locked>#sideMenu,body.locked>#onboard{display:none !important}
+  .ob-step-in{animation:obFade .26s cubic-bezier(.22,1,.36,1) both}
+  @keyframes obFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .glass-card{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .dark .glass-card{background:rgba(15,23,42,.88)}
   /* Dugmad u headeru koja postoje za logiku i postavke (prema HANDOVER.md) */
   #themeBtn,#exportBtn,#shareBtn,#infoBtn,#accountBtn,#subNav{display:none !important}
   .src-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;line-height:1.4;white-space:nowrap}
@@ -93,7 +104,7 @@
 
 <!-- ================= HEADER ================= -->
 <header class="sticky top-0 z-40 w-full bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10">
-  <div class="max-w-6xl mx-auto px-2.5 sm:px-6 min-h-14 py-1.5 flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+  <div class="max-w-6xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 min-w-0 flex-1">
       <button id="menuBtn" type="button" aria-label="Menu" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center shrink-0 transition cursor-pointer">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -102,7 +113,7 @@
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black flex items-center justify-center shadow-sm shadow-emerald-500/30 shrink-0 text-sm sm:text-base">F</div>
         <div class="min-w-0 flex-1">
           <div class="font-extrabold tracking-tight text-sm sm:text-lg leading-tight truncate">Forma<span class="text-emerald-600 dark:text-emerald-400">Lab</span></div>
-          <div class="flex items-center gap-1 text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 min-w-0">
+          <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 min-w-0">
             <span id="saveDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
             <span id="saveLine" class="truncate">—</span>
           </div>
@@ -110,8 +121,11 @@
       </a>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0 max-w-full">
-      <button id="installBtn" type="button" class="hidden px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] sm:text-xs font-extrabold hover:opacity-90 transition cursor-pointer shadow-sm shrink-0">Instaliraj</button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="installBtn" type="button" aria-label="Instaliraj" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-[11px] sm:text-xs font-extrabold hover:opacity-95 transition cursor-pointer shadow-sm shadow-emerald-500/25 shrink-0">
+        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+        <span id="installBtnLbl" class="hidden min-[410px]:inline" data-i18n="installBtn">Instaliraj</span>
+      </button>
       <div class="flex items-center gap-0.5 sm:gap-1 bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 rounded-xl p-0.5 sm:p-1 shrink-0">
         <button id="prevDayBtn" type="button" aria-label="Previous day" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -159,12 +173,27 @@
 <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-5 space-y-5">
 
   <!-- BANNER PROBNOG PERIODA / PRISTUPA -->
-  <div id="trialBanner" class="hidden rounded-2xl border border-amber-200 dark:border-amber-500/25 bg-amber-50 dark:bg-amber-500/10 px-4 py-2.5 text-center text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300 cursor-pointer hover:bg-amber-100/70 transition"></div>
+  <div id="trialBanner" class="hidden rounded-2xl border border-amber-200/90 dark:border-amber-500/25 bg-amber-50/90 dark:bg-amber-500/10 px-4 py-2.5 text-center text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300 cursor-pointer hover:bg-amber-100/80 transition shadow-xs"></div>
 
-  <!-- DASHBOARD: KALORIJE + MAKROI -->
-  <section id="pregled" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 fade-in">
+  <!-- BANNER ZA INSTALACIJU (samo ako je otvoreno u web pregledniku) -->
+  <div id="installBanner" class="hidden rounded-2xl border border-emerald-200/80 dark:border-emerald-500/25 bg-gradient-to-r from-emerald-50/90 to-teal-50/90 dark:from-emerald-500/10 dark:to-teal-500/10 px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-xs">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">F</div>
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold truncate" data-i18n="installTitle">Instalacija aplikacije</div>
+        <div class="text-[11px] text-slate-600 dark:text-slate-300 truncate" data-i18n="installBannerSub">Dodaj FormaLab na početni ekran za brži i offline rad.</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="installBannerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition" data-i18n="installBtn">Instaliraj</button>
+      <button id="installBannerClose" type="button" aria-label="Close" class="w-7 h-7 rounded-lg text-slate-400 hover:bg-white/60 dark:hover:bg-white/10 font-bold text-xs cursor-pointer flex items-center justify-center">✕</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD: KALORIJE + MAKROI (na telefonu: Kalorije gore + 3 makroa u jednom redu) -->
+  <section id="pregled" class="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5 fade-in">
     <!-- Kalorije danas -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 shadow-xs flex flex-col justify-between">
+    <div class="col-span-3 sm:col-span-1 glass-card rounded-3xl border border-slate-200/80 dark:border-white/10 p-4 shadow-sm flex flex-col justify-between card-hover">
       <div>
         <div class="flex items-center justify-between gap-2 mb-3">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400" data-i18n="kcalToday">KALORIJE DANAS</span>
@@ -177,84 +206,84 @@
               <circle id="kcalRing" cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" class="text-emerald-500 ring-anim"/>
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center leading-none">
-              <span id="kcalPct" class="text-lg font-black">0%</span>
+              <span id="kcalPct" class="text-lg font-black tnum">0%</span>
               <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mt-1" data-i18n="ofGoal">CILJA</span>
             </div>
           </div>
           <div class="min-w-0 flex-1 space-y-1 text-xs">
-            <div class="flex justify-between gap-1"><span class="text-slate-500 dark:text-slate-400" data-i18n="goalWord">Cilj</span><b id="kcalTarget" class="font-extrabold">—</b></div>
-            <div class="flex justify-between gap-1"><span class="text-slate-500 dark:text-slate-400" data-i18n="eatenWord">Pojedeno</span><b id="kcalEaten" class="font-extrabold text-emerald-600 dark:text-emerald-400">0 kcal</b></div>
+            <div class="flex justify-between gap-1"><span class="text-slate-500 dark:text-slate-400" data-i18n="goalWord">Cilj</span><b id="kcalTarget" class="font-extrabold tnum">—</b></div>
+            <div class="flex justify-between gap-1"><span class="text-slate-500 dark:text-slate-400" data-i18n="eatenWord">Pojedeno</span><b id="kcalEaten" class="font-extrabold text-emerald-600 dark:text-emerald-400 tnum">0 kcal</b></div>
             <div class="pt-1">
               <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400" data-i18n="leftWord">PREOSTALO</div>
-              <div id="kcalLeft" class="text-xl font-black text-emerald-600 dark:text-emerald-400 leading-tight">—</div>
+              <div id="kcalLeft" class="text-xl font-black text-emerald-600 dark:text-emerald-400 leading-tight tnum">—</div>
             </div>
           </div>
         </div>
-        <div id="activeGoalPill" class="mt-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300 leading-snug">—</div>
+        <div id="activeGoalPill" class="mt-3 rounded-xl bg-slate-50/90 dark:bg-white/5 border border-slate-100 dark:border-white/5 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300 leading-snug">—</div>
       </div>
-      <button id="homeToday" type="button" class="mt-3 w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold transition shadow-sm shadow-emerald-500/20 cursor-pointer" data-i18n="btnTodayPlan">Kreiraj mi plan za danas</button>
+      <button id="homeToday" type="button" class="mt-3 w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white text-xs font-extrabold transition shadow-sm shadow-emerald-500/25 cursor-pointer" data-i18n="btnTodayPlan">Kreiraj mi plan za danas</button>
     </div>
 
     <!-- Proteini -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 shadow-xs flex flex-col justify-between">
+    <div class="glass-card rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-white/10 p-3 sm:p-4 shadow-sm flex flex-col justify-between card-hover">
       <div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center">P</span>
-          <span id="protPct" class="text-xs font-bold text-slate-400">0%</span>
+        <div class="flex items-center justify-between mb-2 sm:mb-3">
+          <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-black text-[11px] sm:text-xs flex items-center justify-center">P</span>
+          <span id="protPct" class="text-[11px] sm:text-xs font-bold text-slate-400 tnum">0%</span>
         </div>
-        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="protein">Proteini</div>
-        <div class="mt-1 flex items-baseline gap-1">
-          <span id="protEaten" class="text-2xl font-black">0</span>
-          <span class="text-xs font-bold text-slate-400">/ <span id="protTarget">—</span>g</span>
+        <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate" data-i18n="protein">Proteini</div>
+        <div class="mt-0.5 sm:mt-1 flex items-baseline gap-0.5 sm:gap-1 tnum flex-wrap">
+          <span id="protEaten" class="text-lg sm:text-2xl font-black">0</span>
+          <span class="text-[10.5px] sm:text-xs font-bold text-slate-400">/ <span id="protTarget">—</span>g</span>
         </div>
       </div>
-      <div class="mt-4">
+      <div class="mt-2.5 sm:mt-4">
         <div class="bar-track"><div id="protBar" class="h-full bg-emerald-500 bar-anim rounded-full" style="width:0%"></div></div>
-        <div id="protLeft" class="text-[11px] font-semibold text-slate-400 mt-2">—</div>
+        <div id="protLeft" class="text-[10px] sm:text-[11px] font-semibold text-slate-400 mt-1.5 sm:mt-2 truncate tnum">—</div>
       </div>
     </div>
 
     <!-- Ugljikohidrati -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 shadow-xs flex flex-col justify-between">
+    <div class="glass-card rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-white/10 p-3 sm:p-4 shadow-sm flex flex-col justify-between card-hover">
       <div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-black text-xs flex items-center justify-center" data-i18n="uhShort">UH</span>
-          <span id="carbPct" class="text-xs font-bold text-slate-400">0%</span>
+        <div class="flex items-center justify-between mb-2 sm:mb-3">
+          <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-black text-[11px] sm:text-xs flex items-center justify-center" data-i18n="uhShort">UH</span>
+          <span id="carbPct" class="text-[11px] sm:text-xs font-bold text-slate-400 tnum">0%</span>
         </div>
-        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="carbs">Ugljikohidrati</div>
-        <div class="mt-1 flex items-baseline gap-1">
-          <span id="carbEaten" class="text-2xl font-black">0</span>
-          <span class="text-xs font-bold text-slate-400">/ <span id="carbTarget">—</span>g</span>
+        <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate" data-i18n="carbs">Ugljikohidrati</div>
+        <div class="mt-0.5 sm:mt-1 flex items-baseline gap-0.5 sm:gap-1 tnum flex-wrap">
+          <span id="carbEaten" class="text-lg sm:text-2xl font-black">0</span>
+          <span class="text-[10.5px] sm:text-xs font-bold text-slate-400">/ <span id="carbTarget">—</span>g</span>
         </div>
       </div>
-      <div class="mt-4">
+      <div class="mt-2.5 sm:mt-4">
         <div class="bar-track"><div id="carbBar" class="h-full bg-blue-500 bar-anim rounded-full" style="width:0%"></div></div>
-        <div id="carbLeft" class="text-[11px] font-semibold text-slate-400 mt-2">—</div>
+        <div id="carbLeft" class="text-[10px] sm:text-[11px] font-semibold text-slate-400 mt-1.5 sm:mt-2 truncate tnum">—</div>
       </div>
     </div>
 
     <!-- Masti -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 shadow-xs flex flex-col justify-between">
+    <div class="glass-card rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-white/10 p-3 sm:p-4 shadow-sm flex flex-col justify-between card-hover">
       <div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-black text-xs flex items-center justify-center">M</span>
-          <span id="fatPct" class="text-xs font-bold text-slate-400">0%</span>
+        <div class="flex items-center justify-between mb-2 sm:mb-3">
+          <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-black text-[11px] sm:text-xs flex items-center justify-center">M</span>
+          <span id="fatPct" class="text-[11px] sm:text-xs font-bold text-slate-400 tnum">0%</span>
         </div>
-        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="fat">Masti</div>
-        <div class="mt-1 flex items-baseline gap-1">
-          <span id="fatEaten" class="text-2xl font-black">0</span>
-          <span class="text-xs font-bold text-slate-400">/ <span id="fatTarget">—</span>g</span>
+        <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate" data-i18n="fat">Masti</div>
+        <div class="mt-0.5 sm:mt-1 flex items-baseline gap-0.5 sm:gap-1 tnum flex-wrap">
+          <span id="fatEaten" class="text-lg sm:text-2xl font-black">0</span>
+          <span class="text-[10.5px] sm:text-xs font-bold text-slate-400">/ <span id="fatTarget">—</span>g</span>
         </div>
       </div>
-      <div class="mt-4">
+      <div class="mt-2.5 sm:mt-4">
         <div class="bar-track"><div id="fatBar" class="h-full bg-amber-500 bar-anim rounded-full" style="width:0%"></div></div>
-        <div id="fatLeft" class="text-[11px] font-semibold text-slate-400 mt-2">—</div>
+        <div id="fatLeft" class="text-[10px] sm:text-[11px] font-semibold text-slate-400 mt-1.5 sm:mt-2 truncate tnum">—</div>
       </div>
     </div>
   </section>
 
   <!-- SVE KATEGORIJE -->
-  <button id="openHub" type="button" class="w-full text-left bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 shadow-xs flex items-center gap-3.5 card-hover cursor-pointer">
+  <button id="openHub" type="button" class="w-full text-left glass-card rounded-3xl border border-slate-200/80 dark:border-white/10 p-4 shadow-sm flex items-center gap-3.5 card-hover cursor-pointer">
     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm">
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg>
     </div>
@@ -266,17 +295,17 @@
   </button>
 
   <!-- KARTICA VODA -->
-  <section id="waterCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 shadow-xs space-y-3"></section>
+  <section id="waterCard" class="glass-card rounded-3xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 shadow-sm space-y-3"></section>
 
   <!-- PAMETNI UNOS -->
-  <section id="unos" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 shadow-xs space-y-3">
+  <section id="unos" class="glass-card rounded-3xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 shadow-sm space-y-3">
     <div>
       <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400" data-i18n="quickTag">Pametni unos</span>
       <h2 class="text-lg font-extrabold" data-i18n="quickTitle">Šta sam danas pojeo?</h2>
     </div>
     <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="quickDesc">Upiši slobodnim tekstom, npr. „2 jaja, 150g pileća prsa na tavi, 5g ulja“.</p>
     <div class="flex flex-col sm:flex-row gap-2">
-      <input id="quickInput" type="text" class="flex-1 min-w-0 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm outline-none focus:border-emerald-500" placeholder="npr. 2 jaja, 200g riže, 1 banana">
+      <input id="quickInput" type="text" data-i18n-ph="quickPh" class="flex-1 min-w-0 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm outline-none focus:border-emerald-500" placeholder="npr. 2 jaja, 200g riže, 1 banana">
       <button id="quickParseBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer hover:opacity-90 shrink-0" data-i18n="quickBtn">Analiziraj</button>
     </div>
     <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -294,7 +323,7 @@
   </section>
 
   <!-- STANDARDNI UNOS + OPEN FOOD FACTS -->
-  <section id="pickerSec" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 shadow-xs space-y-4">
+  <section id="pickerSec" class="glass-card rounded-3xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 shadow-sm space-y-4">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
         <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400" data-i18n="pickerTag">Standardni unos</span>
@@ -307,15 +336,17 @@
     <div class="space-y-2.5">
       <label class="block text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="pickerDesc">1. Nađi namirnicu u bazi ili potraži na Open Food Facts</label>
       <div class="flex flex-col sm:flex-row gap-2">
-        <input id="pickerSearch" type="search" autocomplete="off" class="flex-1 min-w-0 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm outline-none focus:border-emerald-500" placeholder="Naziv namirnice ili barkod...">
-        <button id="offSearchBtn" type="button" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer shrink-0 shadow-xs transition">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-          <span id="offBtnLbl">Traži u Open Food Facts</span>
-        </button>
-        <button id="offScanBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3"/></svg>
-          <span id="offScanLbl">Skeniraj barkod</span>
-        </button>
+        <input id="pickerSearch" type="search" autocomplete="off" data-i18n-ph="pickerPh" class="flex-1 min-w-0 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm outline-none focus:border-emerald-500" placeholder="Naziv namirnice ili barkod...">
+        <div class="flex gap-2 shrink-0">
+          <button id="offSearchBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span id="offBtnLbl" class="truncate">Traži u Open Food Facts</span>
+          </button>
+          <button id="offScanBtn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3"/></svg>
+            <span id="offScanLbl">Skeniraj</span>
+          </button>
+        </div>
       </div>
       <p id="offHelperNote" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed"></p>
       <div id="offScanBox" class="hidden rounded-2xl overflow-hidden bg-slate-950 border border-slate-700">
@@ -394,13 +425,13 @@
           <label class="text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="mealSel">Obrok</label>
           <select id="pickerMeal" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-sm font-bold outline-none"></select>
         </div>
-        <button id="pickerAddBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-extrabold cursor-pointer shadow-sm" data-i18n="addBtn">Dodaj</button>
+        <button id="pickerAddBtn" type="button" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-extrabold cursor-pointer shadow-sm" data-i18n="addBtn">Dodaj</button>
       </div>
     </div>
   </section>
 
   <!-- DNEVNIK -->
-  <section id="dnevnik" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 shadow-xs space-y-3">
+  <section id="dnevnik" class="glass-card rounded-3xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 shadow-sm space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-lg font-extrabold"><span data-i18n="dayTitle">Dnevnik:</span> <span id="logDateTitle" class="text-emerald-600 dark:text-emerald-400">danas</span></h2>
       <div class="flex items-center gap-2">
@@ -623,8 +654,11 @@
           <button id="dataAcctBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xs font-bold cursor-pointer" data-i18n="menuAccount">Račun i profil</button>
         </div>
       </div>
-      <div class="rounded-2xl bg-slate-50 dark:bg-white/5 p-3.5 text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
-        <p class="font-bold" data-i18n="installTitle">Instalacija aplikacije</p>
+      <div class="rounded-2xl bg-slate-50 dark:bg-white/5 p-3.5 text-xs space-y-2 text-slate-600 dark:text-slate-300">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-bold" data-i18n="installTitle">Instalacija aplikacije</p>
+          <button id="dataInstallBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-extrabold cursor-pointer shrink-0" data-i18n="installBtn">Instaliraj</button>
+        </div>
         <p data-i18n="installDesc">Instaliraj FormaLab na početni ekran.</p>
         <ul class="list-disc pl-4 space-y-0.5 text-slate-500 dark:text-slate-400">
           <li data-i18n="installAndroid">Android (Chrome): ⋮ → Instaliraj aplikaciju</li>
@@ -652,6 +686,23 @@
   </div>
 </div>
 
+<!-- INSTALACIJA APLIKACIJE (svi uređaji) -->
+<div id="installModal" class="modal-root hidden" role="dialog" aria-modal="true">
+  <div class="modal-panel med space-y-4">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black flex items-center justify-center shadow-sm">F</div>
+        <div>
+          <h3 class="text-lg font-black leading-tight" data-i18n="installTitle">Instalacija aplikacije</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="installDesc">Instaliraj FormaLab na početni ekran.</p>
+        </div>
+      </div>
+      <button type="button" class="modal-x" data-close="installModal">✕</button>
+    </div>
+    <div id="installBody" class="space-y-3"></div>
+  </div>
+</div>
+
 <!-- NOVA NAMIRNICA -->
 <div id="customModal" class="modal-root hidden" role="dialog" aria-modal="true">
   <div class="modal-panel space-y-4">
@@ -672,7 +723,7 @@
         <div><label class="font-bold" data-i18n="cfUnit">Jedinica (komad)</label><input id="cfUnit" type="text" placeholder="npr. kriška" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"></div>
         <div><label class="font-bold" data-i18n="cfGpu">Grama / komad</label><input id="cfGpu" type="number" min="1" max="2000" inputmode="decimal" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"></div>
       </div>
-      <label class="flex items-center gap-2 font-semibold cursor-pointer pt-1"><input id="cfShareGlobal" type="checkbox"> <span id="cfShareLbl">Predloži i za zajedničku bazu (admin odobrava)</span></label>
+      <label class="flex items-center gap-2 font-semibold cursor-pointer pt-1"><input id="cfShareGlobal" type="checkbox"> <span id="cfShareLbl" data-i18n="cfShareLbl">Predloži i za zajedničku bazu (admin odobrava)</span></label>
       <button id="cfSaveBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm cursor-pointer" data-i18n="cfSave">Sačuvaj namirnicu</button>
     </div>
   </div>
@@ -680,7 +731,7 @@
 
 <!-- ONBOARDING -->
 <div id="onboard" class="modal-root hidden" role="dialog" aria-modal="true">
-  <div class="modal-panel med space-y-4">
+  <div class="modal-panel ob space-y-4">
     <div id="onboardBody" class="space-y-4"></div>
   </div>
 </div>
@@ -696,9 +747,9 @@
       <div id="pwLangs" class="flex gap-1"></div>
     </div>
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-500/30 p-5 space-y-2 shadow-sm">
-      <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300" id="pwBadge">Probni period završen</span>
-      <h2 id="pwTitle" class="font-black text-xl">Tvoj besplatni probni period od 10 dana je istekao</h2>
-      <p id="pwDesc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Da nastaviš koristiti FormaLab, prijavi se na račun koji već ima licencu, otključaj jedan od planova ili aktiviraj gutschein kod.</p>
+      <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300" id="pwBadge" data-i18n="pwBadge">Probni period završen</span>
+      <h2 id="pwTitle" class="font-black text-xl" data-i18n="pwTitleLong">Tvoj besplatni probni period od 10 dana je istekao</h2>
+      <p id="pwDesc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="pwDescLong">Da nastaviš koristiti FormaLab, prijavi se na račun koji već ima licencu, otključaj jedan od planova ili aktiviraj gutschein kod.</p>
     </div>
     <div id="pwAuthBox" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 p-4 space-y-3"></div>
     <div class="space-y-2">
@@ -715,24 +766,24 @@
       <p id="pwVouchMsg" class="text-xs text-slate-500"></p>
     </div>
     <div class="flex items-center justify-between gap-2 pt-2">
-      <button id="pwExportBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-white/10 text-xs font-bold cursor-pointer">Preuzmi sigurnosnu kopiju</button>
+      <button id="pwExportBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-white/10 text-xs font-bold cursor-pointer" data-i18n="pwExport">Preuzmi sigurnosnu kopiju</button>
       <span id="pwAuthor" class="text-[11px] text-slate-400"></span>
     </div>
   </div>
 </div>
 
 <!-- MOBILNA DONJA TRAKA -->
-<nav class="bottomnav fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200/80 dark:border-white/10 grid grid-cols-5 text-[10px] font-bold overflow-hidden">
-  <a href="#pregled" class="py-2 px-0.5 min-w-0 flex flex-col items-center gap-0.5 text-emerald-600 dark:text-emerald-400"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M9 21V12h6v9"/></svg><span class="truncate max-w-full" data-i18n="navHome">Početna</span></a>
-  <a href="#unos" class="py-2 px-0.5 min-w-0 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg><span class="truncate max-w-full" data-i18n="navAdd">Unos</span></a>
-  <a href="#dnevnik" class="py-2 px-0.5 min-w-0 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg><span class="truncate max-w-full" data-i18n="navLog">Dnevnik</span></a>
-  <button id="navDbBtn" type="button" class="py-2 px-0.5 min-w-0 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 cursor-pointer"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="truncate max-w-full" data-i18n="navDb">Baza</span></button>
-  <button id="navMoreBtn" type="button" class="py-2 px-0.5 min-w-0 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 cursor-pointer"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg><span class="truncate max-w-full" data-i18n="navMore">Više</span></button>
+<nav id="bottomNav" class="bottomnav fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200/80 dark:border-white/10 grid grid-cols-5 text-[10.5px] font-bold overflow-hidden">
+  <a href="#pregled" data-bnav="pregled" class="min-h-[54px] py-2 px-0.5 min-w-0 flex flex-col items-center justify-center gap-0.5 text-emerald-600 dark:text-emerald-400"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M9 21V12h6v9"/></svg><span class="truncate max-w-full" data-i18n="navHome">Početna</span></a>
+  <a href="#unos" data-bnav="unos" class="min-h-[54px] py-2 px-0.5 min-w-0 flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg><span class="truncate max-w-full" data-i18n="navAdd">Unos</span></a>
+  <a href="#dnevnik" data-bnav="dnevnik" class="min-h-[54px] py-2 px-0.5 min-w-0 flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg><span class="truncate max-w-full" data-i18n="navLog">Dnevnik</span></a>
+  <button id="navDbBtn" type="button" class="min-h-[54px] py-2 px-0.5 min-w-0 flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 cursor-pointer"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="truncate max-w-full" data-i18n="navDb">Baza</span></button>
+  <button id="navMoreBtn" type="button" class="min-h-[54px] py-2 px-0.5 min-w-0 flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 cursor-pointer"><svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg><span class="truncate max-w-full" data-i18n="navMore">Više</span></button>
 </nav>
 
 <!-- KRUŽNI + MENI -->
 <div id="fabBackdrop" class="fixed inset-0 z-34 hidden bg-slate-900/25 backdrop-blur-[1px]"></div>
-<div id="fabWrap" class="fixed right-3.5 bottom-20 lg:right-6 lg:bottom-6 z-35 flex flex-col items-end gap-2">
+<div id="fabWrap" class="fixed right-3.5 bottom-[calc(72px+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6 z-35 flex flex-col items-end gap-2">
   <div id="fabList" class="hidden flex-col items-end gap-2"></div>
   <button id="fabBtn" type="button" aria-label="Quick actions" class="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/35 flex items-center justify-center transition cursor-pointer">
     <svg id="fabIcon" class="w-6 h-6 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
@@ -863,7 +914,7 @@ authEmail:["E-mail","E-Mail","Email"],authPass:["Lozinka (najmanje 6 znakova)","
 authBtnIn:["Prijavi se","Anmelden","Sign in"],authBtnUp:["Kreiraj račun","Konto erstellen","Create account"],
 authForgot:["Zaboravljena lozinka?","Passwort vergessen?","Forgot password?"],
 authGoogle:["Nastavi sa Google-om","Mit Google fortfahren","Continue with Google"],
-authGuest:["Nastavi kao gost","Als Gast fortfahren","Continue as guest"],
+authGuest:["Nastavi kao gost (10 dana besplatno)","Als Gast fortfahren (10 Tage kostenlos)","Continue as guest (10 days free)"],
 authOr:["ili","oder","or"],
 authResetSent:["Link za reset lozinke je poslan na e-mail.","Link zum Zurücksetzen wurde gesendet.","Password reset email sent."],
 authGuestWarn:["Gostujući režim: podaci su samo na ovom pregledniku. Registruj se da ih sačuvaš i koristiš na drugim uređajima.","Gastmodus: Daten sind nur in diesem Browser. Registriere dich, um sie zu sichern und auf anderen Geräten zu nutzen.","Guest mode: data is only in this browser. Register to back it up and use across devices."],
@@ -1010,18 +1061,95 @@ Object.keys(UI23).forEach(k=>{TR[k]=[UI23[k][0],UI23[k][1]];TR_EN[k]=UI23[k][2];
 
 const UI24={
 obWelcome:["Dobrodošli u FormaLab","Willkommen bei FormaLab","Welcome to FormaLab"],
-obFree:["1 / 2 · 10 dana besplatno","1 / 2 · 10 Tage kostenlos","1 / 2 · 10 days free"],
-obStep2:["2 / 2","2 / 2","2 / 2"],
-obDesc:["Unesi osnovne podatke i izaberi cilj za automatski izračun kalorija i makroa.","Gib deine Basisdaten ein und wähle ein Ziel für Kalorien und Makros.","Enter your details and pick a goal to calculate calories and macros."],
+obFree:["10 dana besplatno","10 Tage kostenlos","10 days free"],
+obLangTitle:["Izaberi jezik","Sprache wählen","Choose your language"],
+obLangBsDesc:["Kalorije, makroi, voda i trening na bosanskom","Kalorien, Makros, Wasser & Training auf Bosnisch","Calories, macros, water & training in Bosnian"],
+obLangDeDesc:["Kalorije, makroi, voda i trening na njemačkom","Kalorien, Makros, Wasser & Training auf Deutsch","Calories, macros, water & training in German"],
+obLangEnDesc:["Kalorije, makroi, voda i trening na engleskom","Kalorien, Makros, Wasser & Training auf Englisch","Calories, macros, water & training in English"],
+obPerks:["10 dana besplatno · Offline rad · Cloud backup","10 Tage kostenlos · Offline · Cloud-Sync","10 days free · Offline ready · Cloud sync"],
+obBodyTitle:["Tvoji podaci","Deine Angaben","Your details"],
+obBodyDesc:["Računamo tvoj BMR i dnevnu potrošnju (TDEE) dok kucaš.","Wir berechnen deinen Grundumsatz (BMR) und Gesamtumsatz (TDEE) direkt beim Tippen.","We calculate your BMR and daily burn (TDEE) live as you type."],
+obGoalTitle:["Koji je tvoj cilj?","Was ist dein Ziel?","What is your goal?"],
+obGoalDesc:["Izaberi održavanje, deficit ili suficit — ili upiši tačan broj kalorija.","Wähle Erhaltung, Defizit oder Überschuss — oder gib deinen eigenen Wert ein.","Pick maintenance, deficit or surplus — or enter your own number."],
+obAuthTitle:["Pokreni kao gost ili se registruj","Als Gast starten oder registrieren","Start as guest or register"],
+obAuthDesc:["Za pokretanje aplikacije izaberi registraciju/prijavu ili nastavi kao gost (10 dana besplatno).","Zum Starten der App wähle Anmeldung/Registrierung oder fahre als Gast fort (10 Tage kostenlos).","To start the app, sign in / register or continue as a guest (10 days free)."],
+obGuestBadge:["Obavezno: račun ili gost (10 dana besplatno)","Erforderlich: Konto oder Gast (10 Tage kostenlos)","Required: account or guest (10 days free)"],
+obYourPlan:["Tvoj dnevni plan","Dein Tagesplan","Your daily plan"],
 obNext:["Dalje","Weiter","Next"],
-obSkip:["Preskoči","Überspringen","Skip"],
-obBack:["Nazad","Zurück","Back"],
-obAuthDesc:["Registruj se da sačuvaš podatke u oblaku, ili nastavi kao gost.","Registriere dich für die Cloud-Sicherung oder fahre als Gast fort.","Register to back up your data in the cloud, or continue as a guest."]
+obSaveNext:["Sačuvaj i nastavi","Speichern & weiter","Save & continue"],
+obBack:["Nazad","Zurück","Back"]
 };
 Object.keys(UI24).forEach(k=>{TR[k]=[UI24[k][0],UI24[k][1]];TR_EN[k]=UI24[k][2];});
 
-let lang=localStorage.getItem("nb_lang")||"bs";
-if(!["bs","de","en"].includes(lang))lang="bs";
+const UI25={
+installBtn:["Instaliraj","Installieren","Install"],
+installBannerSub:["Dodaj FormaLab na početni ekran za brži i offline rad.","Füge FormaLab für schnelleren Offline-Zugriff zum Startbildschirm hinzu.","Add FormaLab to your home screen for faster & offline use."],
+installNativeBtn:["Instaliraj aplikaciju odmah","App jetzt installieren","Install app now"],
+installDetected:["Prepoznat uređaj: {d}","Erkanntes Gerät: {d}","Detected device: {d}"],
+installOtherDev:["Drugi uređaji","Andere Geräte","Other devices"],
+installIos1:["Dodirni ikonu Dijeli (kvadrat sa strelicom gore) u Safariju na dnu ekrana.","Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).","Tap the Share icon (square with upward arrow) at the bottom of Safari."],
+installIos2:["Skroluj dole i izaberi „Dodaj na početni ekran“ (Add to Home Screen).","Scrolle nach unten und wähle „Zum Home-Bildschirm“ (Add to Home Screen).","Scroll down and tap \"Add to Home Screen\"."],
+installIos3:["Potvrdi klikom na „Dodaj“ u gornjem desnom uglu.","Tippe oben rechts auf „Hinzufügen“ (Add).","Tap \"Add\" in the top right corner."],
+installIosOther:["Ako koristiš Chrome ili drugu aplikaciju na iPhoneu, otvori formalab3.vercel.app u Safariju da se prikaže opcija „Dodaj na početni ekran“.","Wenn du auf dem iPhone einen anderen Browser nutzt, öffne formalab3.vercel.app in Safari für „Zum Home-Bildschirm“.","If you opened this in another app on iPhone, open formalab3.vercel.app in Safari to see \"Add to Home Screen\"."],
+installAnd1:["Otvori meni preglednika (⋮ gore desno u Chromeu).","Öffne das Browser-Menü (⋮ oben rechts in Chrome).","Open the browser menu (⋮ top right in Chrome)."],
+installAnd2:["Izaberi „Instaliraj aplikaciju“ ili „Dodaj na početni ekran“.","Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.","Tap \"Install app\" or \"Add to Home screen\"."],
+installAnd3:["Potvrdi — ikona FormaLab se pojavljuje među tvojim aplikacijama.","Bestätigen — das FormaLab-Symbol erscheint bei deinen Apps.","Confirm — the FormaLab icon appears with your apps."],
+installPc1:["U Chromeu ili Edgeu klikni ikonu instalacije (ekran sa strelicom) u desnom dijelu adresne trake (ili meni ⋮ → Instaliraj FormaLab).","Klicke in Chrome oder Edge auf das Install-Symbol in der Adressleiste (oder Menü ⋮ → FormaLab installieren).","In Chrome or Edge, click the install icon in the address bar (or menu ⋮ → Install FormaLab)."],
+installPc2:["Na Macu u Safariju: Fajl (File) → Dodaj u Dock (Add to Dock).","Auf dem Mac in Safari: Ablage → Zum Dock hinzufügen.","On Mac in Safari: File → Add to Dock."],
+installHttpsNote:["Napomena: instalacija radi kad je stranica otvorena preko interneta (https://formalab3.vercel.app).","Hinweis: Die Installation funktioniert über das Web (https://formalab3.vercel.app).","Note: installation works over the web (https://formalab3.vercel.app)."],
+installAlready:["Aplikacija je već instalirana na ovom uređaju.","Die App ist bereits auf diesem Gerät installiert.","The app is already installed on this device."]
+};
+Object.keys(UI25).forEach(k=>{TR[k]=[UI25[k][0],UI25[k][1]];TR_EN[k]=UI25[k][2];});
+
+const UI26={
+savedCloud:["Sačuvano {t} • cloud uključen","Gespeichert {t} • Cloud aktiv","Saved {t} • cloud on"],
+savedGuest:["Sačuvano {t} • gost (cloud)","Gespeichert {t} • Gast (Cloud)","Saved {t} • guest (cloud)"],
+savedLocal:["Sačuvano {t} • lokalno","Gespeichert {t} • lokal","Saved {t} • local"],
+syncedMsg:["Sinhronizovano ✓","Synchronisiert ✓","Synced ✓"],
+syncedCloud:["{e} • sinhronizovano","{e} • synchronisiert","{e} • synced"],
+acctWord:["Račun","Konto","Account"],
+signedInAs:["Prijavljen:","Angemeldet:","Signed in:"],
+dayWord:["Dan","Tag","Day"],
+daysWord:["dana","Tage","days"],
+recipesWord:["recepata","Rezepte","recipes"],
+vegFilter:["Vegetarijansko","Vegetarisch","Vegetarian"],
+resultsWord:["rezultata","Ergebnisse","results"],
+scanning:["Skeniram…","Scanne…","Scanning…"],
+addFoodMenu:["Dodaj hranu","Lebensmittel hinzufügen","Add food"],
+pickFoodErr:["Izaberi namirnicu.","Wähle ein Lebensmittel.","Choose a food."],
+badQtyErr:["Unesi ispravnu količinu.","Gib eine gültige Menge ein.","Enter a valid amount."],
+noPrevDay:["Prethodni dan nema unosa.","Am Vortag gibt es keine Einträge.","No entries on the previous day."],
+badCustomErr:["Unesi ispravan naziv i kalorije (0–900).","Gib einen gültigen Namen und Kalorien (0–900) ein.","Enter a valid name and calories (0–900)."],
+savedName:["Sačuvano: {n}","Gespeichert: {n}","Saved: {n}"],
+quickPh:["npr. 2 jaja, 150g pileća prsa na tavi, 5g ulja","z. B. 2 Eier, 150g Hähnchenbrust, 5g Öl","e.g. 2 eggs, 150g chicken breast, 5g oil"],
+pickerPh:["Naziv namirnice ili barkod...","Lebensmittelname oder Barcode...","Food name or barcode..."],
+dbSearchPh:["Pretraži bazu…","Datenbank durchsuchen…","Search database…"],
+cfShareLbl:["Predloži i za zajedničku bazu (admin odobrava)","Auch für die Gemeinschaftsdatenbank vorschlagen (Admin prüft)","Also suggest for community database (admin reviews)"],
+pwBadge:["Probni period završen","Testphase beendet","Trial ended"],
+pwTitleLong:["Tvoj besplatni probni period od 10 dana je istekao","Deine 10-tägige kostenlose Testphase ist abgelaufen","Your 10-day free trial has ended"],
+pwDescLong:["Da nastaviš koristiti FormaLab, prijavi se na račun koji već ima licencu, otključaj jedan od planova ili aktiviraj gutschein kod.","Melde dich mit einem lizenzierten Konto an, schalte einen Plan frei oder löse einen Gutschein-Code ein.","To keep using FormaLab, sign in to a licensed account, unlock a plan or redeem a voucher code."],
+pwExport:["Preuzmi sigurnosnu kopiju","Sicherung herunterladen","Download backup"],
+backupSaved:["Sigurnosna kopija preuzeta.","Sicherung heruntergeladen.","Backup downloaded."],
+backupOk:["Backup uvezen ✓","Sicherung importiert ✓","Backup imported ✓"],
+backupBad:["Neispravan JSON fajl.","Ungültige JSON-Datei.","Invalid JSON file."],
+accessUnlocked:["Pristup otključan ✓","Zugang freigeschaltet ✓","Access unlocked ✓"],
+fbMissing:["Firebase prijava nije dostupna bez internet veze.","Anmeldung ohne Internetverbindung nicht möglich.","Sign-in requires an internet connection."],
+guideHtml1:["<b>FormaLab baza i Open Food Facts:</b> Pretraga baze radi lokalno dok kucaš. Open Food Facts je dodatni online izvor — poziva se samo na dugme <i>Traži u Open Food Facts</i> ili barkodom. Nudi se samo proizvod koji ima i kalorije i sva tri makroa.","<b>FormaLab-Datenbank & Open Food Facts:</b> Die lokale Suche filtert beim Tippen. Open Food Facts wird nur per Klick auf <i>In Open Food Facts suchen</i> oder per Barcode abgefragt. Nur Produkte mit Kalorien und allen drei Makros werden angeboten.","<b>FormaLab base & Open Food Facts:</b> Local base search runs as you type. Open Food Facts is an extra online source queried only when you tap its button or scan a barcode. Only products with calories and all three macros are offered."],
+guideHtml2:["<b>Probni period 10 dana:</b> Aplikacija se pokreće kao gost ili registrovani račun uz 10 dana besplatnog probnog perioda. Nakon 10 dana zaključava se dok se ne otključa planom (6 mj / 1 god) ili gutschein kodom. Izvoz kopije ostaje dostupan.","<b>10 Tage Testphase:</b> Die App startet als Gast oder Konto mit 10 kostenlosen Tagen. Danach wird sie gesperrt, bis sie per Plan oder Gutschein freigeschaltet wird. Backup-Export bleibt jederzeit verfügbar.","<b>10-day free trial:</b> The app starts via guest or registered account with 10 free days. After 10 days it locks until unlocked via a plan or voucher code. Backup export always remains available."],
+guideHtml3:["<b>Plan treninga:</b> Odaberi 1–6 dana sedmično, iskustvo i teretanu ili trening kod kuće, pa prati urađene vježbe kvačicama po datumu.","<b>Trainingsplan:</b> Wähle 1–6 Tage/Woche, Erfahrungsstufe und Studio oder Zuhause, und hake Übungen nach Datum ab.","<b>Training plan:</b> Pick 1–6 days/week, level and gym or home, and tick completed exercises by date."],
+guideHtml4:["<b>Napomena:</b> Sve vrijednosti su približne, a planovi ishrane, vode i treninga su opšte smjernice — ne zamjenjuju savjet ljekara.","<b>Hinweis:</b> Alle Werte sind Richtwerte; Pläne sind allgemeine Empfehlungen und ersetzen keine ärztliche Beratung.","<b>Note:</b> Values are approximate; meal, water and workout plans are general guidance, not medical advice."]
+};
+Object.keys(UI26).forEach(k=>{TR[k]=[UI26[k][0],UI26[k][1]];TR_EN[k]=UI26[k][2];});
+
+function detectInitialLang(){
+  const saved=localStorage.getItem("nb_lang");
+  if(saved&&["bs","de","en"].includes(saved))return saved;
+  const nav=String(navigator.language||"en").toLowerCase();
+  if(/^(bs|hr|sr)/.test(nav))return "bs";
+  if(/^de/.test(nav))return "de";
+  return "en";
+}
+let lang=detectInitialLang();
 function t(k,v){
   let s=(lang==="en"&&TR_EN[k])?TR_EN[k]:(TR[k]?TR[k][lang==="de"?1:0]:k);
   if(v)Object.keys(v).forEach(x=>{s=s.split("{"+x+"}").join(v[x]);});
@@ -1489,6 +1617,10 @@ function editDist(a,b){
   for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
   return dp[m][n];
 }
+function stemWord(w){
+  if(w.length<=3)return w;
+  return w.replace(/(ima|ama|om|em|ov|ev|a|e|i|u|s|n|en)$/,"");
+}
 function findBestFood(term){
   const q=fold(term.trim());if(!q)return {food:null,sugg:null};
   const pool=searchPool();
@@ -1496,13 +1628,18 @@ function findBestFood(term){
   let best=null,bestScore=0,sugg=null,suggDist=9;
   pool.forEach(f=>{
     const hay=fold([f.name,f.de,f.en,f.brand||""].join(" "));
+    const hayTokens=hay.split(/[\s,/()\-]+/).filter(Boolean);
     let sc=0;
     if(hay===q)sc=100;
     else if(hay.startsWith(q))sc=85;
-    else if(words.every(w=>hay.includes(w)))sc=65+words.length*5;
+    else if(words.every(w=>hay.includes(w)))sc=68+words.length*5;
+    else if(words.every(w=>{
+      const sw=stemWord(w);
+      return hay.includes(w)||(sw.length>=3&&hayTokens.some(ht=>ht.startsWith(sw)||stemWord(ht)===sw));
+    }))sc=54+words.length*4;
     if(sc>bestScore){bestScore=sc;best=f;}
     if(!sc&&words[0]&&words[0].length>=3){
-      hay.split(/\s+/).forEach(w=>{const d=editDist(words[0],w);if(d<=2&&d<suggDist){suggDist=d;sugg=f;}});
+      hayTokens.forEach(w=>{const d=editDist(words[0],w);if(d<=2&&d<suggDist){suggDist=d;sugg=f;}});
     }
   });
   return {food:best,sugg};
@@ -1556,7 +1693,7 @@ function renderQuickPreview(res){
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <b class="font-black text-emerald-600 dark:text-emerald-400">${round(it.kcal)} kcal</b>
-        <button type="button" data-qrm="${idx}" class="text-rose-500 font-bold cursor-pointer">✕</button>
+        <button type="button" data-qrm="${idx}" aria-label="Remove" class="w-7 h-7 flex items-center justify-center rounded-lg text-rose-500 font-bold cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-500/10">✕</button>
       </div>
     </div>`).join("")+(lastUnmatched.length?`<div class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">? ${escapeHtml(lastUnmatched.join(", "))}${quickSuggest.length?" — Jesi li mislio: "+quickSuggest.map(s=>escapeHtml(fname(s.food))).join(", ")+"?":""}</div>`:"");
   list.querySelectorAll("[data-qrm]").forEach(b=>b.onclick=()=>{quickPreview.splice(+b.dataset.qrm,1);renderQuickPreview({matched:quickPreview,unmatched:lastUnmatched,sugg:quickSuggest});});
@@ -1615,14 +1752,17 @@ function renderPickerList(){
   if(cnt)cnt.textContent=t("foodsCount",{n:arr.length});
   if(!arr.length){listEl.innerHTML=`<p class="col-span-full text-xs text-slate-400 py-3">${escapeHtml(t("noResults"))}</p>`;return;}
   listEl.innerHTML=arr.slice(0,40).map(f=>`
-    <button type="button" data-pick="${escapeHtml(f.id)}" class="text-left rounded-xl border p-2.5 flex items-center justify-between gap-2 transition cursor-pointer ${selectedFoodId===f.id?"border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10":"border-slate-200/80 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}">
+      <button type="button" data-pick="${escapeHtml(f.id)}" class="text-left rounded-xl border p-3 sm:p-2.5 min-h-[54px] flex items-center justify-between gap-2 transition cursor-pointer ${selectedFoodId===f.id?"border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10":"border-slate-200/80 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}">
       <div class="min-w-0">
         <div class="font-bold text-xs truncate">${escapeHtml(fname(f))}</div>
         <div class="flex flex-wrap items-center gap-1 mt-1">${srcBadge(f.source)}<span class="text-[10px] text-slate-400">P ${f.proteinPer100g} · UH ${f.carbsPer100g} · M ${f.fatPer100g}</span></div>
       </div>
       <div class="text-right shrink-0"><b class="text-sm font-black">${round(f.caloriesPer100g)}</b><div class="text-[9px] text-slate-400 uppercase">kcal</div></div>
     </button>`).join("");
-  listEl.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>selectFood(b.dataset.pick));
+  listEl.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
+    selectFood(b.dataset.pick);
+    if(window.innerWidth<768){const box=document.getElementById("pickerSelected");if(box)box.scrollIntoView({behavior:"smooth",block:"nearest"});}
+  });
 }
 function selectFood(id){
   selectedFoodId=id;
@@ -1719,7 +1859,7 @@ function offToFood(p){
   const pr=offNum(pick("proteins_100g")),ca=offNum(pick("carbohydrates_100g")),fa=offNum(pick("fat_100g"));
   if(!Number.isFinite(kcal)||kcal<=0||kcal>900)return null;
   if(!Number.isFinite(pr)||!Number.isFinite(ca)||!Number.isFinite(fa))return null;
-  if(pr<0||ca<0||fa<0||pr>100||ca>100||fa>100)return null;
+  if(pr<0||ca<0||fa<0||pr>100||ca>100||fa>100||(pr+ca+fa)>105)return null;
 
   let brand=Array.isArray(p.brands)?String(p.brands[0]||""):String(p.brands||"").split(",")[0];
   brand=brand.replace(/^[a-z]{2,3}:/,"").replace(/-/g," ").trim();
@@ -1758,19 +1898,20 @@ function offRender(list,skipped){
   }
   box.innerHTML=`
     <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2"><span class="src-badge src-off">Open Food Facts</span><span class="text-xs font-bold">${list.length} ${escapeHtml(lang==="bs"?"rezultata":"results")}</span></div>
+      <div class="flex items-center gap-2"><span class="src-badge src-off">Open Food Facts</span><span class="text-xs font-bold">${list.length} ${escapeHtml(t("resultsWord"))}</span></div>
       <button type="button" id="offCloseBtn" class="text-xs font-bold text-slate-400 cursor-pointer">✕</button>
     </div>
     ${skipped>0?`<p class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">${escapeHtml(t("offSkipped",{n:skipped}))}</p>`:""}
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-64 overflow-y-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-72 overflow-y-auto">
       ${list.map((f,i)=>`
-        <div class="rounded-xl bg-white dark:bg-slate-900 border border-orange-200/80 dark:border-orange-500/20 p-2.5 flex items-center justify-between gap-2 text-xs">
-          <div class="min-w-0">
+        <div class="rounded-xl bg-white dark:bg-slate-900 border border-orange-200/80 dark:border-orange-500/20 p-2.5 flex items-center gap-2.5 text-xs">
+          ${f.img?`<img src="${escapeHtml(f.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-10 h-10 rounded-lg object-cover bg-slate-100 dark:bg-white/5 shrink-0" onerror="this.remove()">`:`<div class="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 font-black flex items-center justify-center shrink-0">${escapeHtml((f.name||"?").charAt(0).toUpperCase())}</div>`}
+          <div class="min-w-0 flex-1">
             <div class="font-bold truncate">${escapeHtml(f.name)}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">${f.caloriesPer100g} kcal · P ${f.proteinPer100g} · UH ${f.carbsPer100g} · M ${f.fatPer100g} / 100g</div>
-            <div class="flex items-center gap-1.5 mt-1">${srcBadge("off")}<span class="text-[10px] text-slate-400">${escapeHtml(f.barcode)}</span></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 tnum">${f.caloriesPer100g} kcal · P ${f.proteinPer100g} · UH ${f.carbsPer100g} · M ${f.fatPer100g} / 100g</div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1">${srcBadge("off")}<span class="text-[10px] text-slate-400 tnum">${escapeHtml(f.barcode)}</span></div>
           </div>
-          <button type="button" data-offpick="${i}" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-extrabold shrink-0 cursor-pointer">+</button>
+          <button type="button" data-offpick="${i}" class="w-8 h-8 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-extrabold shrink-0 cursor-pointer flex items-center justify-center">+</button>
         </div>`).join("")}
     </div>
     <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(t("offSrc"))}</p>`;
@@ -1818,7 +1959,7 @@ async function offScan(){
     const det=new window.BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128"]});
     offStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
     vid.srcObject=offStream;await vid.play();box.classList.remove("hidden");
-    if(st)st.textContent="Skeniram…";
+    if(st)st.textContent=t("scanning");
     const loop=async()=>{
       if(!offStream)return;
       try{
@@ -1881,7 +2022,7 @@ function renderLog(){
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <b class="font-black">${round(e.kcal)} kcal</b>
-            <button type="button" data-del="${escapeHtml(e.id)}" class="text-rose-500 font-bold px-1.5 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer">✕</button>
+            <button type="button" data-del="${escapeHtml(e.id)}" aria-label="Delete" class="w-8 h-8 flex items-center justify-center text-rose-500 font-bold rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer">✕</button>
           </div>
         </div>`;
       }).join("")}
@@ -1900,8 +2041,8 @@ function setupPicker(){
   document.getElementById("oilInput").addEventListener("input",e=>{selOil=Math.max(0,parseFloat(e.target.value)||0);updateSelCalc();});
   document.getElementById("pickerMeal").addEventListener("change",e=>{selectedMeal=normMeal(e.target.value);updateSelCalc();renderMealPills();});
   document.getElementById("pickerAddBtn").onclick=()=>{
-    const f=foodById(selectedFoodId);if(!f){toast("Izaberi namirnicu.");return;}
-    const g=currentSelGrams();if(g<=0||g>5000){toast("Unesi ispravnu količinu.");return;}
+    const f=foodById(selectedFoodId);if(!f){toast(t("pickFoodErr"));return;}
+    const g=currentSelGrams();if(g<=0||g>5000){toast(t("badQtyErr"));return;}
     addToLog(f.id,g,document.getElementById("pickerMeal").value||selectedMeal,selPrep,{oil:selOil});
     toast(t("tAdded",{m:mealName(document.getElementById("pickerMeal").value||selectedMeal)}));
   };
@@ -1913,7 +2054,7 @@ function setupPicker(){
   document.getElementById("offHelperNote").textContent=t("offHelper");
   document.getElementById("copyYesterdayBtn").onclick=()=>{
     const y=addDaysStr(selectedDate,-1),items=dayEntries(y);
-    if(!items.length){toast("Prethodni dan nema unosa.");return;}
+    if(!items.length){toast(t("noPrevDay"));return;}
     if(!logs[selectedDate])logs[selectedDate]={items:[],u:Date.now()};
     items.forEach(e=>logs[selectedDate].items.push({...e,id:uid(),ts:Date.now()}));
     logs[selectedDate].u=Date.now();saveLogs(selectedDate);refresh();toast(t("tSaved",{n:items.length}));
@@ -2272,7 +2413,7 @@ function renderTraining(){
         const doneCnt=doneArr.filter(Boolean).length;
         return `<div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <div><span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Dan ${di+1}</span><h4 class="font-extrabold text-sm">${escapeHtml(t(dk))}</h4></div>
+            <div><span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">${escapeHtml(t("dayWord"))} ${di+1}</span><h4 class="font-extrabold text-sm">${escapeHtml(t(dk))}</h4></div>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${doneCnt===exs.length?"bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300":"bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"}">${escapeHtml(t("trDoneCount",{a:doneCnt,b:exs.length}))}</span>
           </div>
           <div class="space-y-1.5">
@@ -2326,7 +2467,7 @@ function renderRecipes(){
   const cats=["all",...MEALS,"veg"];
   const list=RECIPES.filter(r=>rcFilter==="all"?true:rcFilter==="veg"?r.v:r.c===rcFilter);
   body.innerHTML=`
-    <div class="flex flex-wrap gap-1.5">${cats.map(c=>`<button type="button" data-rcf="${c}" class="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer ${rcFilter===c?"bg-emerald-500 text-white":"bg-slate-100 dark:bg-white/5"}">${c==="all"?escapeHtml(t("allCats")):c==="veg"?"Vegetarijansko":escapeHtml(mealName(c))}</button>`).join("")}</div>
+    <div class="flex flex-wrap gap-1.5">${cats.map(c=>`<button type="button" data-rcf="${c}" class="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer ${rcFilter===c?"bg-emerald-500 text-white":"bg-slate-100 dark:bg-white/5"}">${c==="all"?escapeHtml(t("allCats")):c==="veg"?escapeHtml(t("vegFilter")):escapeHtml(mealName(c))}</button>`).join("")}</div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${list.map(r=>{
       const n=rcCompute(r);
       return `<button type="button" data-rcopen="${r.id}" class="text-left rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer space-y-1.5">
@@ -2453,10 +2594,10 @@ function renderMealPlan(){
   document.getElementById("plModalTitle").textContent=t("menuPlan");
   if(!mealPlan||!mealPlan.days)plGenerate();
   body.innerHTML=`
-    <div class="flex justify-between items-center"><span class="text-xs text-slate-500">${fmt(activeTarget())} kcal / dan</span><button id="plGenBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">${escapeHtml(t("tdNew"))}</button></div>
+    <div class="flex justify-between items-center"><span class="text-xs text-slate-500">${fmt(activeTarget())} kcal / ${escapeHtml(t("dayWord").toLowerCase())}</span><button id="plGenBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">${escapeHtml(t("tdNew"))}</button></div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${(mealPlan.days||[]).map(d=>`
       <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 space-y-1.5 text-xs">
-        <div class="font-extrabold text-sm text-emerald-600">Dan ${d.day}</div>
+        <div class="font-extrabold text-sm text-emerald-600">${escapeHtml(t("dayWord"))} ${d.day}</div>
         ${d.items.map(it=>{const r=RECIPES.find(x=>x.id===it.id);if(!r)return "";const n=rcCompute(r);return `<div class="flex justify-between gap-2 py-1 border-b border-slate-100 dark:border-white/5"><span class="min-w-0 break-words"><b class="text-slate-400">${escapeHtml(mealName(it.meal))}:</b> ${escapeHtml(rcName(r))} (${it.p}×)</span><b class="shrink-0">${round(n.kcal*it.p)} kcal</b></div>`;}).join("")}
       </div>`).join("")}</div>`;
   document.getElementById("plGenBtn").onclick=plGenerate;
@@ -2470,7 +2611,7 @@ function renderFoodGrid(){
   const pool=searchPool();
   body.innerHTML=`
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <input id="dbSearch" type="search" placeholder="Pretraži bazu…" class="flex-1 min-w-0 w-full sm:w-auto px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs outline-none">
+      <input id="dbSearch" type="search" placeholder="${escapeHtml(t("dbSearchPh"))}" class="flex-1 min-w-0 w-full sm:w-auto px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs outline-none">
       <button id="dbAddCustomBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold cursor-pointer shrink-0">${escapeHtml(t("addCustomBtn"))}</button>
     </div>
     <div id="dbGridList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[55vh] overflow-y-auto"></div>`;
@@ -2503,13 +2644,13 @@ function setupCustom(){
     const cat=document.getElementById("cfCat").value||"Gotova jela i ostalo";
     const unitLabel=(document.getElementById("cfUnit").value||"").trim()||null;
     const gramsPerUnit=parseFloat(document.getElementById("cfGpu").value)||null;
-    if(!name||!Number.isFinite(kcal)||kcal<0||kcal>900){toast("Unesi ispravan naziv i kalorije (0–900).");return;}
+    if(!name||!Number.isFinite(kcal)||kcal<0||kcal>900){toast(t("badCustomErr"));return;}
     const item={id:"c"+Date.now().toString(36),name,de:name,en:name,category:cat,caloriesPer100g:r1(kcal),proteinPer100g:r1(p),carbsPer100g:r1(c),fatPer100g:r1(f),unitLabel,gramsPerUnit,source:"custom"};
     customFoods.push(item);saveCustomFoods();
     if(document.getElementById("cfShareGlobal").checked&&typeof foodApi==="function"){
       try{await foodApi({action:"submit",food:{name,category:cat,caloriesPer100g:r1(kcal),proteinPer100g:r1(p),carbsPer100g:r1(c),fatPer100g:r1(f),unitLabel:unitLabel||undefined,gramsPerUnit:gramsPerUnit||undefined}});}catch(e){}
     }
-    closeModal("customModal");renderPickerList();selectFood(item.id);toast("Sačuvano: "+name);
+    closeModal("customModal");renderPickerList();selectFood(item.id);toast(t("savedName",{n:name}));
   };
 }
 
@@ -2521,11 +2662,12 @@ function openHub(){
     [t("menuAccount"),t("hubAccountSub"),()=>openAccount()],
     [t("menuTraining"),t("trCardSub"),()=>{renderTraining();openModal("trModal");}],
     [t("menuToday"),t("tdDesc"),()=>openTodayPlan()],
-    [t("menuPlan"),"7 dana",()=>{renderMealPlan();openModal("plModal");}],
-    [t("menuRecipes"),RECIPES.length+" recepata",()=>{renderRecipes();openModal("rcModal");}],
-    [t("menuDb"),searchPool().length+" namirnica",()=>{renderFoodGrid();openModal("dbModal");}],
+    [t("menuPlan"),"7 "+t("daysWord"),()=>{renderMealPlan();openModal("plModal");}],
+    [t("menuRecipes"),RECIPES.length+" "+t("recipesWord"),()=>{renderRecipes();openModal("rcModal");}],
+    [t("menuDb"),t("foodsCount",{n:searchPool().length}),()=>{renderFoodGrid();openModal("dbModal");}],
     [t("menuData"),t("historyTitle"),()=>{renderHistory();openModal("dataModal");}],
     [t("menuSettings"),t("hubSettingsSub"),()=>openSettings()],
+    [t("installTitle"),t("installDesc"),()=>openInstallModal()],
     [t("menuGuide"),"Open Food Facts · BMR · Makroi",()=>openGuide()]
   ];
   body.innerHTML=items.map(([ttl,sub],i)=>`<button type="button" data-hub="${i}" class="text-left rounded-2xl border border-slate-200/80 dark:border-white/10 p-3.5 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer"><div class="font-extrabold text-sm">${escapeHtml(ttl)}</div><div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(sub)}</div></button>`).join("");
@@ -2537,7 +2679,7 @@ function openSideMenu(){
   const sm=document.getElementById("sideMenu"),links=document.getElementById("sideLinks");if(!sm||!links)return;
   const groups=[
     [t("grpDaily"),[
-      ["Dodaj hranu","menuAdd",()=>document.getElementById("pickerSec").scrollIntoView({behavior:"smooth"}),"+"],
+      [t("addFoodMenu"),"menuAdd",()=>document.getElementById("pickerSec").scrollIntoView({behavior:"smooth"}),"+"],
       [t("navLog"),"menuLog",()=>document.getElementById("dnevnik").scrollIntoView({behavior:"smooth"}),"≡"],
       [t("menuToday"),"menuToday",()=>openTodayPlan(),"✦"]
     ]],
@@ -2554,6 +2696,7 @@ function openSideMenu(){
       [t("menuProgram"),"menuProgram",()=>openProgramModal(),"↗"],
       [t("menuAccount"),"menuAccount",()=>openAccount(),"👤"],
       [t("menuSettings"),"menuSettings",()=>openSettings(),"☀"],
+      [t("installTitle"),"menuInstall",()=>openInstallModal(),"⬇"],
       [t("menuGuide"),"menuGuide",()=>openGuide(),"ⓘ"]
     ]]
   ];
@@ -2567,6 +2710,14 @@ function openSideMenu(){
   sm.classList.remove("hidden");syncBodyLock();
 }
 function closeSideMenu(){const sm=document.getElementById("sideMenu");if(sm)sm.classList.add("hidden");syncBodyLock();}
+function setBottomNavActive(key){
+  const ON="text-emerald-600 dark:text-emerald-400",OFF="text-slate-500 dark:text-slate-400";
+  document.querySelectorAll("#bottomNav [data-bnav]").forEach(a=>{
+    const active=a.dataset.bnav===key;
+    a.classList.remove("text-emerald-600","dark:text-emerald-400","text-slate-500","dark:text-slate-400");
+    (active?ON:OFF).split(" ").forEach(c=>a.classList.add(c));
+  });
+}
 function setupMenu(){
   document.getElementById("menuBtn").onclick=openSideMenu;
   document.getElementById("menuClose").onclick=closeSideMenu;
@@ -2574,6 +2725,14 @@ function setupMenu(){
   document.getElementById("navDbBtn").onclick=()=>{renderFoodGrid();openModal("dbModal");};
   document.getElementById("navMoreBtn").onclick=openSideMenu;
   document.getElementById("openHub").onclick=openHub;
+  document.querySelectorAll("#bottomNav [data-bnav]").forEach(a=>a.addEventListener("click",()=>setBottomNavActive(a.dataset.bnav)));
+  if("IntersectionObserver" in window){
+    const obs=new IntersectionObserver((entries)=>{
+      const vis=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+      if(vis&&vis.target&&vis.target.id)setBottomNavActive(vis.target.id);
+    },{rootMargin:"-30% 0px -50% 0px",threshold:[0.1,0.4]});
+    ["pregled","unos","dnevnik"].forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+  }
 }
 
 function getTheme(){return localStorage.getItem(THEME_KEY)||"light";}
@@ -2590,6 +2749,7 @@ function setLang(l){
   applyI18n();renderCatOptions();renderMealPills();renderPrepChips();renderPickerList();renderPickerSelected();refresh();setupFab();
   if(!document.getElementById("settingsModal").classList.contains("hidden"))renderSettings();
   if(!document.getElementById("paywall").classList.contains("hidden"))renderPaywall();
+  if(typeof renderOnboard==="function"&&document.getElementById("onboard")&&!document.getElementById("onboard").classList.contains("hidden"))renderOnboard();
 }
 function renderSettings(){
   const b=document.getElementById("settingsBody");if(!b)return;
@@ -2600,7 +2760,7 @@ function renderSettings(){
     <div class="space-y-1.5"><div class="text-xs font-bold">${escapeHtml(t("setTheme"))}</div><div class="flex gap-1.5">${pill("data-stheme","light",t("setLight"),th==="light")}${pill("data-stheme","dark",t("setDark"),th==="dark")}${pill("data-stheme","system",t("setSystem"),th==="system")}</div></div>
     <div class="space-y-1"><label class="text-xs font-bold">${escapeHtml(t("setMeal"))}</label><select id="setMealSel" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold">${MEALS.map(m=>`<option value="${m}"${normMeal(localStorage.getItem(DEFAULT_MEAL_KEY)||"Doručak")===m?" selected":""}>${escapeHtml(mealName(m))}</option>`).join("")}</select><p class="text-[11px] text-slate-400">${escapeHtml(t("setMealHint"))}</p></div>
     <label class="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 dark:bg-white/5 p-3 text-xs cursor-pointer"><div><b>${escapeHtml(t("setExtra"))}</b><div class="text-slate-400">${escapeHtml(t("setExtraHint"))}</div></div><input id="setExtraChk" type="checkbox" ${showExtra?"checked":""}></label>
-    <div class="flex flex-wrap gap-2"><button id="setExpBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-emerald-500 text-white text-xs font-bold cursor-pointer">${escapeHtml(t("export"))}</button><button id="setImpBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold cursor-pointer">${escapeHtml(t("importBackup"))}</button><a href="privacy.html" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold">${escapeHtml(t("setPrivacy"))}</a></div>
+    <div class="flex flex-wrap gap-2"><button id="setExpBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-emerald-500 text-white text-xs font-bold cursor-pointer">${escapeHtml(t("export"))}</button><button id="setImpBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold cursor-pointer">${escapeHtml(t("importBackup"))}</button>${!isStandalone()?`<button id="setInstBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold cursor-pointer">${escapeHtml(t("installBtn"))}</button>`:""}<a href="privacy.html" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold">${escapeHtml(t("setPrivacy"))}</a></div>
     <p class="text-[11px] text-slate-400 pt-2">FormaLab · ${escapeHtml(t("setVersion"))} 1.0 · ${escapeHtml(t("madeBy"))}</p>`;
   b.querySelectorAll("[data-slang]").forEach(x=>x.onclick=()=>setLang(x.dataset.slang));
   b.querySelectorAll("[data-stheme]").forEach(x=>x.onclick=()=>setTheme(x.dataset.stheme));
@@ -2608,14 +2768,16 @@ function renderSettings(){
   document.getElementById("setExtraChk").onchange=(e)=>{showExtra=e.target.checked;localStorage.setItem(EXTRA_KEY,showExtra?"1":"0");renderPickerList();if(typeof scheduleCloudPush==="function")scheduleCloudPush();};
   document.getElementById("setExpBtn").onclick=exportBackup;
   document.getElementById("setImpBtn").onclick=()=>document.getElementById("importInput").click();
+  const sib=document.getElementById("setInstBtn");
+  if(sib)sib.onclick=()=>{closeModal("settingsModal");openInstallModal();};
 }
 function openSettings(){renderSettings();openModal("settingsModal");}
 function openGuide(){
   document.getElementById("guideBody").innerHTML=`
-    <p><b>FormaLab baza i Open Food Facts:</b> Pretraga baze radi lokalno dok kucaš. Open Food Facts je dodatni online izvor — poziva se samo na dugme <i>Traži u Open Food Facts</i> ili barkod/kameru. Prikazuje se samo proizvod koji ima i kalorije i sva tri makroa.</p>
-    <p><b>Probni period 10 dana:</b> Svaki korisnik ima 10 dana besplatnog probnog perioda. Nakon toga aplikacija traži otključavanje planom (6 mj / 1 god) ili gutschein kodom. Izvoz podataka (backup) ostaje uvijek dostupan.</p>
-    <p><b>Plan treninga:</b> Odaberi broj dana (1–6), nivo i mjesto (teretana/kuća), prati urađene vježbe kvačicama po datumu.</p>
-    <p><b>Napomena:</b> Sve vrijednosti i planovi su opšte smjernice, ne medicinski savjet.</p>`;
+    <p>${t("guideHtml1")}</p>
+    <p>${t("guideHtml2")}</p>
+    <p>${t("guideHtml3")}</p>
+    <p>${t("guideHtml4")}</p>`;
   openModal("guideModal");
 }
 
@@ -2629,6 +2791,7 @@ function setupFab(){
     [t("menuRecipes"),()=>{renderRecipes();openModal("rcModal");}],
     [t("menuAccount"),()=>openAccount()]
   ];
+  if(!isStandalone())actions.push([t("installBtn"),()=>openInstallModal()]);
   list.innerHTML=actions.map(([lbl],i)=>`<button type="button" data-fab="${i}" class="px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 shadow-lg text-xs font-extrabold cursor-pointer">${escapeHtml(lbl)}</button>`).join("");
   const close=()=>{list.classList.add("hidden");list.classList.remove("flex");bd.classList.add("hidden");icon.style.transform="";};
   const open=()=>{list.classList.remove("hidden");list.classList.add("flex");bd.classList.remove("hidden");icon.style.transform="rotate(45deg)";};
@@ -2640,10 +2803,13 @@ function setupFab(){
 function applyI18n(){
   document.documentElement.lang=lang;
   document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(k)el.textContent=t(k);});
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{const k=el.getAttribute("data-i18n-ph");if(k)el.setAttribute("placeholder",t(k));});
   const ft=document.getElementById("footerText"),fa=document.getElementById("footerAuthor");
   if(ft)ft.textContent=t("footer");if(fa)fa.textContent=t("madeBy");
   const ob=document.getElementById("offBtnLbl"),os=document.getElementById("offScanLbl"),oh=document.getElementById("offHelperNote");
   if(ob)ob.textContent=t("offBtn");if(os)os.textContent=t("offScan");if(oh)oh.textContent=t("offHelper");
+  const mt=document.getElementById("acctModalTitle");if(mt)mt.textContent=t("menuAccount");
+  const dt=document.getElementById("dataModalTitle");if(dt)dt.textContent=t("menuData");
 }
 </script>
 <script>
@@ -2676,17 +2842,17 @@ function updateSaveLine(){
   const tm=lastSavedAt?lastSavedAt.toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"}):new Date().toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"});
   if(fbUser&&!fbUser.isAnonymous){
     if(dot)dot.className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0";
-    if(line)line.textContent=`Sačuvano ${tm} • cloud uključen`;
+    if(line)line.textContent=t("savedCloud",{t:tm});
     if(cDot)cDot.className="w-2 h-2 rounded-full bg-emerald-500";
-    if(cSub)cSub.textContent=(fbUser.email||"Cloud")+" • sinhronizovano";
+    if(cSub)cSub.textContent=t("syncedCloud",{e:fbUser.email||"Cloud"});
   }else if(fbUser&&fbUser.isAnonymous){
     if(dot)dot.className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block shrink-0";
-    if(line)line.textContent=`Sačuvano ${tm} • gost (cloud)`;
+    if(line)line.textContent=t("savedGuest",{t:tm});
     if(cDot)cDot.className="w-2 h-2 rounded-full bg-amber-500";
     if(cSub)cSub.textContent=t("authGuestWarn");
   }else{
     if(dot)dot.className="w-1.5 h-1.5 rounded-full bg-slate-400 inline-block shrink-0";
-    if(line)line.textContent=`Sačuvano ${tm} • lokalno`;
+    if(line)line.textContent=t("savedLocal",{t:tm});
     if(cDot)cDot.className="w-2 h-2 rounded-full bg-slate-400";
     if(cSub)cSub.textContent=t("dataDesc");
   }
@@ -2808,7 +2974,7 @@ function authErrMsg(e){
 }
 async function doEmailAuth(mode,email,pw,errEl){
   if(errEl)errEl.textContent="";
-  if(!FB_READY||!fbAuth){if(errEl)errEl.textContent="Firebase nije dostupan.";return;}
+  if(!FB_READY||!fbAuth){if(errEl)errEl.textContent=t("fbMissing");return;}
   email=String(email||"").trim();
   if(!/^\S+@\S+\.\S+$/.test(email)){if(errEl)errEl.textContent=t("authErrBad");return;}
   if(String(pw||"").length<6){if(errEl)errEl.textContent=t("authErrPw");return;}
@@ -2848,9 +3014,23 @@ async function doGoogleAuth(errEl){
 }
 async function doGuestAuth(errEl){
   if(errEl)errEl.textContent="";
-  if(!FB_READY||!fbAuth)return;
-  try{const r=await fbAuth.signInAnonymously();fbUser=r.user;afterAuth(false);}
-  catch(e){if(errEl)errEl.textContent=authErrMsg(e);}
+  if(!FB_READY||!fbAuth){
+    if(IS_LOCAL){afterAuth(false);return;}
+    if(errEl)errEl.textContent=t("fbMissing");
+    return;
+  }
+  const btn=document.getElementById("auGuest");
+  if(btn){btn.disabled=true;btn.style.opacity="0.65";}
+  try{
+    const r=await fbAuth.signInAnonymously();
+    fbUser=r.user;
+    afterAuth(false);
+  }catch(e){
+    if(IS_LOCAL){afterAuth(false);return;}
+    if(errEl)errEl.textContent=authErrMsg(e);
+  }finally{
+    if(btn){btn.disabled=false;btn.style.opacity="";}
+  }
 }
 function afterAuth(registered){
   if(fbAuth&&fbAuth.currentUser)fbUser=fbAuth.currentUser;
@@ -2981,8 +3161,21 @@ async function fbInit(){
     try{await fbAuth.getRedirectResult();}catch(e){}
     fbAuth.onAuthStateChanged(async(u)=>{
       fbUser=u;resolveAuthReady();
-      if(u){await syncFromCloud();}
-      else{isAdminUser=false;updateSaveLine();refreshAccess();}
+      if(u){
+        await syncFromCloud();
+        const ob=document.getElementById("onboard");
+        if(ob&&!ob.classList.contains("hidden")&&obStep===3)onboardAuthDone();
+      }else{
+        isAdminUser=false;updateSaveLine();refreshAccess();
+        if(!IS_LOCAL&&hasAccess()){
+          const ob=document.getElementById("onboard");
+          if(ob&&ob.classList.contains("hidden")){
+            document.querySelectorAll(".modal-root:not(.hidden)").forEach(m=>{if(m.id!=="onboard")closeModal(m.id);});
+            obStep=localStorage.getItem(ONB_KEY)==="1"?3:0;
+            renderOnboard();openModal("onboard");
+          }
+        }
+      }
       if(!document.getElementById("accountModal").classList.contains("hidden"))renderAccountBody();
       if(!document.getElementById("paywall").classList.contains("hidden"))renderPaywall();
     });
@@ -3009,7 +3202,7 @@ function mountAuth(container){
       ${authTab==="login"?`<div class="text-center"><button id="auForgot" type="button" class="text-xs font-bold text-emerald-600 cursor-pointer">${escapeHtml(t("authForgot"))}</button></div>`:""}
       <div class="flex items-center gap-2 text-[11px] text-slate-400"><span class="flex-1 h-px bg-slate-200 dark:bg-white/10"></span><span>${escapeHtml(t("authOr"))}</span><span class="flex-1 h-px bg-slate-200 dark:bg-white/10"></span></div>
       <button id="auGoogle" type="button" class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-extrabold cursor-pointer">${escapeHtml(t("authGoogle"))}</button>
-      <button id="auGuest" type="button" class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-extrabold cursor-pointer">${escapeHtml(t("authGuest"))}</button>
+      <button id="auGuest" type="button" class="w-full py-3 rounded-xl border-2 border-amber-300 dark:border-amber-500/35 bg-amber-50/70 dark:bg-amber-500/10 hover:bg-amber-100/70 text-amber-900 dark:text-amber-200 text-xs font-extrabold cursor-pointer transition">${escapeHtml(t("authGuest"))}</button>
     </div>`;
   container.querySelectorAll("[data-atab]").forEach(b=>b.onclick=()=>{authTab=b.dataset.atab;mountAuth(container);});
   const err=container.querySelector("#auErr");
@@ -3067,17 +3260,20 @@ function renderPaywall(){
   const langEl=document.getElementById("pwLangs");
   if(langEl)langEl.innerHTML=["bs","de","en"].map(l=>`<button type="button" data-pwl="${l}" class="px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer ${lang===l?"bg-emerald-500 text-white":"bg-slate-200 dark:bg-white/10"}">${l.toUpperCase()}</button>`).join("");
   if(langEl)langEl.querySelectorAll("[data-pwl]").forEach(b=>b.onclick=()=>setLang(b.dataset.pwl));
-  document.getElementById("pwTitle").textContent=t("pfStTrialEnded");
+  document.getElementById("pwBadge").textContent=t("pwBadge");
+  document.getElementById("pwTitle").textContent=t("pwTitleLong");
+  document.getElementById("pwDesc").textContent=t("pwDescLong");
   document.getElementById("pwPlansTitle").textContent=t("pfPlans");
   document.getElementById("pwVoucherLbl").textContent=t("pfVoucherLbl");
   document.getElementById("pwRedeem").textContent=t("pfActivate");
+  document.getElementById("pwExportBtn").textContent=t("pwExport");
   document.getElementById("pwAuthor").textContent=t("madeBy");
   renderPlans(document.getElementById("pwPlans"),p=>buyPlan(p,"pwMsg"));
   document.getElementById("pwRedeem").onclick=()=>redeemVoucher("pwCode","pwVouchMsg");
   document.getElementById("pwExportBtn").onclick=exportBackup;
   const authBox=document.getElementById("pwAuthBox");
   if(fbUser&&!fbUser.isAnonymous){
-    authBox.innerHTML=`<div class="flex items-center justify-between text-xs"><span>Prijavljen: <b>${escapeHtml(fbUser.email||fbUser.uid)}</b></span><button type="button" id="pwOutBtn" class="font-bold text-rose-500 cursor-pointer">${escapeHtml(t("authSignOut"))}</button></div>`;
+    authBox.innerHTML=`<div class="flex items-center justify-between gap-2 text-xs"><span class="min-w-0 truncate">${escapeHtml(t("signedInAs"))} <b>${escapeHtml(fbUser.email||fbUser.uid)}</b></span><button type="button" id="pwOutBtn" class="font-bold text-rose-500 cursor-pointer shrink-0">${escapeHtml(t("authSignOut"))}</button></div>`;
     authBox.querySelector("#pwOutBtn").onclick=()=>fbAuth.signOut();
   }else mountAuth(authBox);
 }
@@ -3102,7 +3298,7 @@ function renderAccountBody(){
     </div>
     ${reg?`
       <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 space-y-2.5 text-xs">
-        <div><div class="text-slate-400">Račun</div><b class="text-sm">${escapeHtml(fbUser.email||fbUser.uid)}</b></div>
+        <div><div class="text-slate-400">${escapeHtml(t("acctWord"))}</div><b class="text-sm break-all">${escapeHtml(fbUser.email||fbUser.uid)}</b></div>
         <div class="flex flex-wrap gap-2">
           <button id="acctSyncBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-bold cursor-pointer">${escapeHtml(t("authSyncNow"))}</button>
           <button id="acctOutBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-white/10 font-bold cursor-pointer">${escapeHtml(t("authSignOut"))}</button>
@@ -3129,7 +3325,7 @@ function renderAccountBody(){
   document.getElementById("pfRedeem").onclick=()=>redeemVoucher("pfCode","pfVouchMsg");
   if(!reg)mountAuth(document.getElementById("acctAuth"));
   else{
-    document.getElementById("acctSyncBtn").onclick=()=>syncFromCloud().then(()=>toast("Sinhronizovano ✓"));
+    document.getElementById("acctSyncBtn").onclick=()=>syncFromCloud().then(()=>toast(t("syncedMsg")));
     document.getElementById("acctOutBtn").onclick=()=>fbAuth.signOut();
     document.getElementById("acctDelBtn").onclick=async()=>{
       if(!confirm(t("authDelete")+"?"))return;
@@ -3173,68 +3369,152 @@ async function renderAdminArea(){
   };
 }
 
-let obStep=1;
+let obStep=0;
 function onboardAuthDone(){
   const ob=document.getElementById("onboard");
-  if(ob&&!ob.classList.contains("hidden")){localStorage.setItem(ONB_KEY,"1");closeModal("onboard");}
+  if(ob&&!ob.classList.contains("hidden")){
+    saveProfile();
+    localStorage.setItem("nb_lang",lang);
+    localStorage.setItem(ONB_KEY,"1");
+    closeModal("onboard");
+    refresh();
+  }
 }
-function setupOnboard(){
-  if(localStorage.getItem(ONB_KEY)==="1"||profileSetFlag()||Object.keys(logs).length){localStorage.setItem(ONB_KEY,"1");return;}
-  if(!hasAccess())return;
-  const updateObPreview=()=>{
-    const pv=document.getElementById("obPreview");
-    if(!pv)return;
-    const tgt=Math.round(activeTarget()),m=autoMacros(tgt);
-    const goalTxt=profile.goal==="deficit"?t("goalDefName",{x:deficitVal()}):profile.goal==="surplus"?t("goalSurName",{x:surplusVal()}):t("goalMaintName");
-    pv.innerHTML=`<span>${escapeHtml(goalTxt)}:</span> <b>${fmt(tgt)} kcal</b> <span class="text-slate-500 dark:text-slate-400">• P ${m.prot}g · UH ${m.carb}g · M ${m.fat}g</span>`;
+function renderOnboard(){
+  const body=document.getElementById("onboardBody");if(!body)return;
+  const totalSteps=4;
+  const isDark=document.documentElement.classList.contains("dark");
+  const topBar=()=>`
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0">F</div>
+          <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400">${obStep+1} / ${totalSteps}</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-extrabold truncate">${escapeHtml(t("obFree"))}</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="obThemeBtn" type="button" aria-label="Theme" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs cursor-pointer">${isDark?"☀":"🌙"}</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5">
+        ${[0,1,2,3].map(i=>`<div class="h-1.5 rounded-full transition-all ${i<=obStep?"bg-emerald-500":"bg-slate-200 dark:bg-white/10"}"></div>`).join("")}
+      </div>
+    </div>`;
+
+  const bindTop=()=>{
+    const tb=document.getElementById("obThemeBtn");
+    if(tb)tb.onclick=()=>{setTheme(document.documentElement.classList.contains("dark")?"light":"dark");renderOnboard();};
   };
-  const refreshObGoalUI=()=>{
-    const gm=document.getElementById("obGoalMaint"),gd=document.getElementById("obGoalDef"),gs=document.getElementById("obGoalSur");
-    if(gm)gm.classList.toggle("goal-active",profile.goal==="maintenance");
-    if(gd)gd.classList.toggle("goal-active-def",profile.goal==="deficit");
-    if(gs)gs.classList.toggle("goal-active-sur",profile.goal==="surplus");
-    document.querySelectorAll("[data-obdef]").forEach(b=>{
-      const act=b.dataset.obdef==="custom"?profile.defPreset==="custom":Number(b.dataset.obdef)===Number(profile.defPreset);
-      const onGoal=profile.goal==="deficit"&&act;
-      b.className="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition "+(onGoal?"bg-rose-500 text-white border-rose-500":act?"bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-300":"border-transparent bg-slate-100 dark:bg-white/5");
-    });
-    document.querySelectorAll("[data-obsur]").forEach(b=>{
-      const act=b.dataset.obsur==="custom"?profile.surPreset==="custom":Number(b.dataset.obsur)===Number(profile.surPreset);
-      const onGoal=profile.goal==="surplus"&&act;
-      b.className="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition "+(onGoal?"bg-amber-500 text-white border-amber-500":act?"bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-300":"border-transparent bg-slate-100 dark:bg-white/5");
-    });
-    const dw=document.getElementById("obDefCustomWrap"),sw=document.getElementById("obSurCustomWrap");
-    const showD=profile.goal==="deficit"||profile.defPreset==="custom",showS=profile.goal==="surplus"||profile.surPreset==="custom";
-    if(dw){dw.classList.toggle("hidden",!showD);dw.classList.toggle("flex",showD);}
-    if(sw){sw.classList.toggle("hidden",!showS);sw.classList.toggle("flex",showS);}
-    const sm=document.getElementById("obSexM"),sf=document.getElementById("obSexF");
+
+  if(obStep===0){
+    const langs=[
+      ["bs","BS","Bosanski",t("obLangBsDesc")],
+      ["de","DE","Deutsch",t("obLangDeDesc")],
+      ["en","EN","English",t("obLangEnDesc")]
+    ];
+    body.innerHTML=`
+      ${topBar()}
+      <div class="ob-step-in space-y-4 pt-1">
+        <div class="text-center space-y-2 py-1">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30">F</div>
+          <h3 class="text-2xl font-black tracking-tight">Forma<span class="text-emerald-600 dark:text-emerald-400">Lab</span></h3>
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Izaberi jezik · Sprache wählen · Choose language</p>
+        </div>
+        <div class="space-y-2">
+          ${langs.map(([code,badge,title,sub])=>{
+            const on=lang===code;
+            return `<button type="button" data-oblang="${code}" class="w-full text-left rounded-2xl border p-3.5 flex items-center gap-3 transition cursor-pointer ${on?"border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 ring-2 ring-emerald-500/20":"border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}">
+              <span class="w-10 h-10 rounded-xl font-black text-xs flex items-center justify-center shrink-0 ${on?"bg-emerald-500 text-white":"bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"}">${badge}</span>
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold text-sm">${escapeHtml(title)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(sub)}</div>
+              </div>
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black shrink-0 ${on?"bg-emerald-500 text-white":"border border-slate-300 dark:border-white/20 text-transparent"}">✓</span>
+            </button>`;
+          }).join("")}
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-white/5 px-3 py-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400 text-center">${escapeHtml(t("obPerks"))}</div>
+        <button id="obLangNext" type="button" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-extrabold shadow-md shadow-emerald-500/25 cursor-pointer transition">${escapeHtml(t("obNext"))} →</button>
+      </div>`;
+    bindTop();
+    body.querySelectorAll("[data-oblang]").forEach(b=>b.onclick=()=>setLang(b.dataset.oblang));
+    document.getElementById("obLangNext").onclick=()=>{localStorage.setItem("nb_lang",lang);obStep=1;renderOnboard();};
+    return;
+  }
+
+  if(obStep===1){
     const ON="border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
-    if(sm&&sf){
-      sm.className=`py-2 rounded-xl border text-xs font-bold cursor-pointer ${profile.sex==="m"?ON:"border-slate-200 dark:border-white/10"}`;
-      sf.className=`py-2 rounded-xl border text-xs font-bold cursor-pointer ${profile.sex==="f"?ON:"border-slate-200 dark:border-white/10"}`;
-    }
-    updateObPreview();
-  };
-  const draw=()=>{
-    const body=document.getElementById("onboardBody");if(!body)return;
-    if(obStep===1){
-      body.innerHTML=`
-        <div class="flex justify-between items-center gap-2"><h3 class="text-xl font-black">${escapeHtml(t("obWelcome"))}</h3><span class="text-xs font-bold text-emerald-600 shrink-0">${escapeHtml(t("obFree"))}</span></div>
-        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(t("obDesc"))}</p>
+    body.innerHTML=`
+      ${topBar()}
+      <div class="ob-step-in space-y-3.5">
+        <div>
+          <h3 class="text-xl font-black">${escapeHtml(t("obBodyTitle"))}</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(t("obBodyDesc"))}</p>
+        </div>
         <div class="grid grid-cols-2 gap-2 text-xs">
-          <button id="obSexM" type="button">${escapeHtml(t("male"))}</button>
-          <button id="obSexF" type="button">${escapeHtml(t("female"))}</button>
+          <button id="obSexM" type="button" class="py-2.5 rounded-xl border font-bold cursor-pointer ${profile.sex==="m"?ON:"border-slate-200 dark:border-white/10"}">${escapeHtml(t("male"))}</button>
+          <button id="obSexF" type="button" class="py-2.5 rounded-xl border font-bold cursor-pointer ${profile.sex==="f"?ON:"border-slate-200 dark:border-white/10"}">${escapeHtml(t("female"))}</button>
         </div>
         <div class="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 text-xs">
-          <div><label class="font-bold">${escapeHtml(t("age"))}</label><input id="obAge" type="number" min="10" max="100" inputmode="numeric" value="${profile.age}" class="w-full mt-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
-          <div><label class="font-bold">${escapeHtml(t("height"))} (cm)</label><input id="obHeight" type="number" min="120" max="230" inputmode="decimal" value="${profile.height}" class="w-full mt-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
-          <div><label class="font-bold">${escapeHtml(t("weight"))} (kg)</label><input id="obWeight" type="number" min="30" max="250" step="0.5" inputmode="decimal" value="${profile.weight}" class="w-full mt-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
+          <div><label class="font-bold text-slate-600 dark:text-slate-300">${escapeHtml(t("age"))}</label><input id="obAge" type="number" min="10" max="100" inputmode="numeric" value="${profile.age}" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
+          <div><label class="font-bold text-slate-600 dark:text-slate-300">${escapeHtml(t("height"))} (cm)</label><input id="obHeight" type="number" min="120" max="230" inputmode="decimal" value="${profile.height}" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
+          <div><label class="font-bold text-slate-600 dark:text-slate-300">${escapeHtml(t("weight"))} (kg)</label><input id="obWeight" type="number" min="30" max="250" step="0.5" inputmode="decimal" value="${profile.weight}" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold"></div>
         </div>
         <div class="space-y-2 text-xs">
-          <label class="font-bold text-slate-500 dark:text-slate-400">${escapeHtml(t("goal"))}</label>
+          <div><label class="font-bold text-slate-600 dark:text-slate-300">${escapeHtml(t("activity"))}</label>
+            <select id="obAct" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+              ${[[1.2,"act1"],[1.375,"act2"],[1.55,"act3"],[1.725,"act4"],[1.9,"act5"]].map(([v,k])=>`<option value="${v}"${Math.abs(profile.activity-v)<0.02?" selected":""}>${escapeHtml(t(k))}</option>`).join("")}
+            </select>
+          </div>
+          <div><label class="font-bold text-slate-600 dark:text-slate-300">${escapeHtml(t("steps"))}</label>
+            <select id="obSteps" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+              ${[[0,"st0"],[100,"st1"],[200,"st2"],[300,"st3"],[400,"st4"]].map(([v,k])=>`<option value="${v}"${Number(profile.steps)===v?" selected":""}>${escapeHtml(t(k))}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div id="obMetabPreview" class="grid grid-cols-2 gap-2 text-center text-xs"></div>
+        <div class="flex gap-2 pt-1">
+          <button id="obBack1" type="button" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold cursor-pointer">← ${escapeHtml(t("obBack"))}</button>
+          <button id="obNext1" type="button" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-extrabold shadow-md shadow-emerald-500/20 cursor-pointer">${escapeHtml(t("obNext"))} →</button>
+        </div>
+      </div>`;
+    bindTop();
+    const updateMetab=()=>{
+      const mp=document.getElementById("obMetabPreview");
+      if(mp)mp.innerHTML=`<div class="rounded-xl bg-slate-50 dark:bg-white/5 p-2.5"><div class="text-[10px] font-bold text-slate-400">BMR</div><b class="text-base font-black">${fmt(Math.round(calcBmr()))} kcal</b></div><div class="rounded-xl bg-slate-50 dark:bg-white/5 p-2.5"><div class="text-[10px] font-bold text-slate-400">TDEE</div><b class="text-base font-black text-emerald-600 dark:text-emerald-400">${fmt(Math.round(calcTdee()))} kcal</b></div>`;
+    };
+    const readStep1=()=>{
+      profile.age=clamp(parseInt(document.getElementById("obAge").value)||30,10,100);
+      profile.height=clamp(parseFloat(document.getElementById("obHeight").value)||175,120,230);
+      profile.weight=clamp(parseFloat(document.getElementById("obWeight").value)||75,30,250);
+      profile.activity=clamp(parseFloat(document.getElementById("obAct").value)||1.55,1.2,1.95);
+      profile.steps=clamp(parseInt(document.getElementById("obSteps").value)||0,0,600);
+      updateMetab();
+    };
+    ["obAge","obHeight","obWeight","obAct","obSteps"].forEach(id=>{
+      document.getElementById(id).addEventListener("input",readStep1);
+      document.getElementById(id).addEventListener("change",readStep1);
+    });
+    document.getElementById("obSexM").onclick=()=>{readStep1();profile.sex="m";renderOnboard();};
+    document.getElementById("obSexF").onclick=()=>{readStep1();profile.sex="f";renderOnboard();};
+    updateMetab();
+    document.getElementById("obBack1").onclick=()=>{readStep1();obStep=0;renderOnboard();};
+    document.getElementById("obNext1").onclick=()=>{readStep1();obStep=2;renderOnboard();};
+    return;
+  }
+
+  if(obStep===2){
+    body.innerHTML=`
+      ${topBar()}
+      <div class="ob-step-in space-y-3">
+        <div>
+          <h3 class="text-xl font-black">${escapeHtml(t("obGoalTitle"))}</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(t("obGoalDesc"))}</p>
+        </div>
+        <div class="space-y-2 text-xs">
           <div id="obGoalMaint" class="rounded-2xl border border-slate-200 dark:border-white/10 p-3 cursor-pointer flex items-center justify-between">
             <div><div class="font-extrabold text-sm">${escapeHtml(t("gMaint"))}</div><div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(t("gMaintSub"))}</div></div>
-            <span class="text-xs font-bold text-slate-400">TDEE</span>
+            <span class="text-xs font-bold text-slate-400">${fmt(Math.round(calcTdee()))} kcal</span>
           </div>
           <div id="obGoalDef" class="rounded-2xl border border-slate-200 dark:border-white/10 p-3 cursor-pointer space-y-2">
             <div class="flex items-center justify-between"><span class="font-extrabold text-sm">${escapeHtml(t("gDef"))}</span><span class="text-xs font-bold text-rose-500">${escapeHtml(t("gDefSub"))}</span></div>
@@ -3264,70 +3544,106 @@ function setupOnboard(){
             </div>
           </div>
         </div>
-        <div id="obPreview" class="rounded-xl bg-slate-50 dark:bg-white/5 px-3 py-2 text-xs text-center"></div>
-        <div class="flex gap-2"><button id="obNext" type="button" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-extrabold cursor-pointer">${escapeHtml(t("obNext"))}</button><button id="obSkip" type="button" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold cursor-pointer">${escapeHtml(t("obSkip"))}</button></div>`;
-
-      const readBasic=()=>{
-        profile.age=clamp(parseInt(document.getElementById("obAge").value)||30,10,100);
-        profile.weight=clamp(parseFloat(document.getElementById("obWeight").value)||75,30,250);
-        profile.height=clamp(parseFloat(document.getElementById("obHeight").value)||175,120,230);
-        updateObPreview();
-      };
-      ["obAge","obWeight","obHeight"].forEach(id=>{
-        document.getElementById(id).addEventListener("input",readBasic);
-        document.getElementById(id).addEventListener("change",readBasic);
+        <div id="obPreview" class="rounded-2xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 p-3 text-xs space-y-1 text-center"></div>
+        <div class="flex gap-2">
+          <button id="obBack2" type="button" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold cursor-pointer">← ${escapeHtml(t("obBack"))}</button>
+          <button id="obNext2" type="button" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-extrabold shadow-md shadow-emerald-500/20 cursor-pointer">${escapeHtml(t("obSaveNext"))} →</button>
+        </div>
+      </div>`;
+    bindTop();
+    const updateObPreview=()=>{
+      const pv=document.getElementById("obPreview");if(!pv)return;
+      const tgt=Math.round(activeTarget()),m=autoMacros(tgt),wr=waterRec();
+      const goalTxt=profile.goal==="deficit"?t("goalDefName",{x:deficitVal()}):profile.goal==="surplus"?t("goalSurName",{x:surplusVal()}):t("goalMaintName");
+      pv.innerHTML=`<div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">${escapeHtml(t("obYourPlan"))} · ${escapeHtml(goalTxt)}</div>
+        <div class="text-lg font-black text-emerald-700 dark:text-emerald-300">${fmt(tgt)} kcal</div>
+        <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">P ${m.prot}g · UH ${m.carb}g · M ${m.fat}g · ${escapeHtml(t("wTitle"))} ${fmt(wr.total)} ml</div>`;
+    };
+    const refreshObGoalUI=()=>{
+      const gm=document.getElementById("obGoalMaint"),gd=document.getElementById("obGoalDef"),gs=document.getElementById("obGoalSur");
+      if(gm)gm.classList.toggle("goal-active",profile.goal==="maintenance");
+      if(gd)gd.classList.toggle("goal-active-def",profile.goal==="deficit");
+      if(gs)gs.classList.toggle("goal-active-sur",profile.goal==="surplus");
+      document.querySelectorAll("[data-obdef]").forEach(b=>{
+        const act=b.dataset.obdef==="custom"?profile.defPreset==="custom":Number(b.dataset.obdef)===Number(profile.defPreset);
+        const onGoal=profile.goal==="deficit"&&act;
+        b.className="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition "+(onGoal?"bg-rose-500 text-white border-rose-500":act?"bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-300":"border-transparent bg-slate-100 dark:bg-white/5");
       });
-      document.getElementById("obSexM").onclick=()=>{profile.sex="m";refreshObGoalUI();};
-      document.getElementById("obSexF").onclick=()=>{profile.sex="f";refreshObGoalUI();};
-      document.getElementById("obGoalMaint").onclick=()=>{profile.goal="maintenance";refreshObGoalUI();};
-      document.getElementById("obGoalDef").onclick=(e)=>{if(!e.target.closest("[data-obdef]")&&e.target.id!=="obDefVal"){profile.goal="deficit";refreshObGoalUI();}};
-      document.getElementById("obGoalSur").onclick=(e)=>{if(!e.target.closest("[data-obsur]")&&e.target.id!=="obSurVal"){profile.goal="surplus";refreshObGoalUI();}};
-      document.querySelectorAll("[data-obdef]").forEach(b=>b.onclick=(e)=>{
-        e.stopPropagation();profile.goal="deficit";
-        profile.defPreset=b.dataset.obdef==="custom"?"custom":Number(b.dataset.obdef);
-        const inp=document.getElementById("obDefVal");
-        if(profile.defPreset!=="custom"&&inp)inp.value=Math.abs(profile.defPreset);
-        else if(inp){const v=parseInt(inp.value,10);if(Number.isFinite(v)&&v>0)profile.defCustom=clamp(v,50,1500);}
-        refreshObGoalUI();
-        if(profile.defPreset==="custom"&&inp){try{inp.focus();inp.select();}catch(err){}}
+      document.querySelectorAll("[data-obsur]").forEach(b=>{
+        const act=b.dataset.obsur==="custom"?profile.surPreset==="custom":Number(b.dataset.obsur)===Number(profile.surPreset);
+        const onGoal=profile.goal==="surplus"&&act;
+        b.className="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition "+(onGoal?"bg-amber-500 text-white border-amber-500":act?"bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-300":"border-transparent bg-slate-100 dark:bg-white/5");
       });
-      document.querySelectorAll("[data-obsur]").forEach(b=>b.onclick=(e)=>{
-        e.stopPropagation();profile.goal="surplus";
-        profile.surPreset=b.dataset.obsur==="custom"?"custom":Number(b.dataset.obsur);
-        const inp=document.getElementById("obSurVal");
-        if(profile.surPreset!=="custom"&&inp)inp.value=Math.abs(profile.surPreset);
-        else if(inp){const v=parseInt(inp.value,10);if(Number.isFinite(v)&&v>0)profile.surCustom=clamp(v,50,1500);}
-        refreshObGoalUI();
-        if(profile.surPreset==="custom"&&inp){try{inp.focus();inp.select();}catch(err){}}
-      });
-      const obDefIn=document.getElementById("obDefVal");
-      if(obDefIn){
-        const onD=()=>{profile.goal="deficit";profile.defPreset="custom";const v=parseInt(obDefIn.value,10);if(Number.isFinite(v)&&v>0)profile.defCustom=clamp(v,50,1500);refreshObGoalUI();};
-        obDefIn.addEventListener("input",onD);obDefIn.addEventListener("change",onD);obDefIn.addEventListener("click",e=>e.stopPropagation());
-      }
-      const obSurIn=document.getElementById("obSurVal");
-      if(obSurIn){
-        const onS=()=>{profile.goal="surplus";profile.surPreset="custom";const v=parseInt(obSurIn.value,10);if(Number.isFinite(v)&&v>0)profile.surCustom=clamp(v,50,1500);refreshObGoalUI();};
-        obSurIn.addEventListener("input",onS);obSurIn.addEventListener("change",onS);obSurIn.addEventListener("click",e=>e.stopPropagation());
-      }
+      const dw=document.getElementById("obDefCustomWrap"),sw=document.getElementById("obSurCustomWrap");
+      const showD=profile.goal==="deficit"||profile.defPreset==="custom",showS=profile.goal==="surplus"||profile.surPreset==="custom";
+      if(dw){dw.classList.toggle("hidden",!showD);dw.classList.toggle("flex",showD);}
+      if(sw){sw.classList.toggle("hidden",!showS);sw.classList.toggle("flex",showS);}
+      updateObPreview();
+    };
+    document.getElementById("obGoalMaint").onclick=()=>{profile.goal="maintenance";refreshObGoalUI();};
+    document.getElementById("obGoalDef").onclick=(e)=>{if(!e.target.closest("[data-obdef]")&&e.target.id!=="obDefVal"){profile.goal="deficit";refreshObGoalUI();}};
+    document.getElementById("obGoalSur").onclick=(e)=>{if(!e.target.closest("[data-obsur]")&&e.target.id!=="obSurVal"){profile.goal="surplus";refreshObGoalUI();}};
+    document.querySelectorAll("[data-obdef]").forEach(b=>b.onclick=(e)=>{
+      e.stopPropagation();profile.goal="deficit";
+      profile.defPreset=b.dataset.obdef==="custom"?"custom":Number(b.dataset.obdef);
+      const inp=document.getElementById("obDefVal");
+      if(profile.defPreset!=="custom"&&inp)inp.value=Math.abs(profile.defPreset);
+      else if(inp){const v=parseInt(inp.value,10);if(Number.isFinite(v)&&v>0)profile.defCustom=clamp(v,50,1500);}
       refreshObGoalUI();
-
-      document.getElementById("obNext").onclick=()=>{
-        readBasic();
-        saveProfile();fillProfileInputs();refresh();obStep=2;draw();
-      };
-      document.getElementById("obSkip").onclick=()=>{localStorage.setItem(ONB_KEY,"1");closeModal("onboard");};
-    }else{
-      body.innerHTML=`
-        <div class="flex justify-between items-center gap-2"><h3 class="text-xl font-black">${escapeHtml(t("authTabUp"))} / ${escapeHtml(t("authTabIn"))}</h3><span class="text-xs font-bold text-emerald-600">${escapeHtml(t("obStep2"))}</span></div>
-        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(t("obAuthDesc"))}</p>
-        <div id="obAuthMount"></div>
-        <button id="obBack" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold cursor-pointer">${escapeHtml(t("obBack"))}</button>`;
-      mountAuth(document.getElementById("obAuthMount"));
-      document.getElementById("obBack").onclick=()=>{obStep=1;draw();};
+      if(profile.defPreset==="custom"&&inp){try{inp.focus();inp.select();}catch(err){}}
+    });
+    document.querySelectorAll("[data-obsur]").forEach(b=>b.onclick=(e)=>{
+      e.stopPropagation();profile.goal="surplus";
+      profile.surPreset=b.dataset.obsur==="custom"?"custom":Number(b.dataset.obsur);
+      const inp=document.getElementById("obSurVal");
+      if(profile.surPreset!=="custom"&&inp)inp.value=Math.abs(profile.surPreset);
+      else if(inp){const v=parseInt(inp.value,10);if(Number.isFinite(v)&&v>0)profile.surCustom=clamp(v,50,1500);}
+      refreshObGoalUI();
+      if(profile.surPreset==="custom"&&inp){try{inp.focus();inp.select();}catch(err){}}
+    });
+    const obDefIn=document.getElementById("obDefVal");
+    if(obDefIn){
+      const onD=()=>{profile.goal="deficit";profile.defPreset="custom";const v=parseInt(obDefIn.value,10);if(Number.isFinite(v)&&v>0)profile.defCustom=clamp(v,50,1500);refreshObGoalUI();};
+      obDefIn.addEventListener("input",onD);obDefIn.addEventListener("change",onD);obDefIn.addEventListener("click",e=>e.stopPropagation());
     }
-  };
-  draw();openModal("onboard");
+    const obSurIn=document.getElementById("obSurVal");
+    if(obSurIn){
+      const onS=()=>{profile.goal="surplus";profile.surPreset="custom";const v=parseInt(obSurIn.value,10);if(Number.isFinite(v)&&v>0)profile.surCustom=clamp(v,50,1500);refreshObGoalUI();};
+      obSurIn.addEventListener("input",onS);obSurIn.addEventListener("change",onS);obSurIn.addEventListener("click",e=>e.stopPropagation());
+    }
+    refreshObGoalUI();
+    document.getElementById("obBack2").onclick=()=>{obStep=1;renderOnboard();};
+    document.getElementById("obNext2").onclick=()=>{fillProfileInputs();refresh();obStep=3;renderOnboard();};
+    return;
+  }
+
+  /* Korak 3: Isključivo registracija/prijava ili Gost (10 dana besplatno) */
+  const tgt=Math.round(activeTarget()),m=autoMacros(tgt);
+  body.innerHTML=`
+    ${topBar()}
+    <div class="ob-step-in space-y-3.5">
+      <div>
+        <span class="inline-block text-[10.5px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 mb-1.5">${escapeHtml(t("obGuestBadge"))}</span>
+        <h3 class="text-xl font-black">${escapeHtml(t("obAuthTitle"))}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(t("obAuthDesc"))}</p>
+      </div>
+      <div class="rounded-2xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-1.5 text-xs">
+        <span class="font-bold text-emerald-800 dark:text-emerald-300">${escapeHtml(t("obYourPlan"))}</span>
+        <b class="font-black text-emerald-700 dark:text-emerald-300">${fmt(tgt)} kcal · P ${m.prot}g · UH ${m.carb}g · M ${m.fat}g</b>
+      </div>
+      <div id="obAuthMount"></div>
+      <button id="obBack3" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold cursor-pointer">← ${escapeHtml(t("obBack"))}</button>
+    </div>`;
+  bindTop();
+  mountAuth(document.getElementById("obAuthMount"));
+  document.getElementById("obBack3").onclick=()=>{obStep=2;renderOnboard();};
+}
+function setupOnboard(){
+  if(localStorage.getItem(ONB_KEY)==="1")return;
+  if(!hasAccess())return;
+  obStep=0;
+  renderOnboard();
+  openModal("onboard");
 }
 function openAccount(){renderAccountBody();openModal("accountModal");}
 function setupAccount(){
@@ -3342,7 +3658,7 @@ function exportBackup(){
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=`formalab-backup-${todayStr()}.json`;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
-  toast("Sigurnosna kopija preuzeta.");
+  toast(t("backupSaved"));
 }
 function setupBackup(){
   document.getElementById("dataExportBtn").onclick=exportBackup;
@@ -3359,21 +3675,110 @@ function setupBackup(){
         if(d.water){lsSave(WATER_KEY,d.water);water=loadWater();}
         if(d.training){lsSave(TRAIN_KEY,d.training);training=d.training;}
         if(d.trainLog){lsSave(TRAINLOG_KEY,d.trainLog);trainLog=d.trainLog;}
-        fillProfileInputs();refresh();toast("Backup uvezen ✓");
-      }catch(err){toast("Neispravan JSON fajl.");}
+        fillProfileInputs();refresh();toast(t("backupOk"));
+      }catch(err){toast(t("backupBad"));}
     };
     rd.readAsText(f);
   };
 }
 
 let deferredPrompt=null;
-function setupInstall(){
-  const btn=document.getElementById("installBtn");
-  window.addEventListener("beforeinstallprompt",(e)=>{e.preventDefault();deferredPrompt=e;if(btn)btn.classList.remove("hidden");});
-  if(btn)btn.onclick=async()=>{
-    if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;btn.classList.add("hidden");}
-    else openModal("dataModal");
+const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+function detectDevicePlatform(){
+  const ua=navigator.userAgent||"";
+  const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(isIOS){
+    const isSafari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|WhatsApp/.test(ua);
+    return {tab:"ios",label:isSafari?"iPhone / iPad (Safari)":"iPhone / iPad",iosOther:!isSafari};
+  }
+  if(/Android/i.test(ua))return {tab:"android",label:"Android",iosOther:false};
+  const isMac=/Mac/i.test(navigator.platform||ua);
+  return {tab:"pc",label:isMac?"Mac":"Windows / Linux",iosOther:false};
+}
+let installTab=detectDevicePlatform().tab;
+function renderInstallModal(){
+  const body=document.getElementById("installBody");if(!body)return;
+  if(isStandalone()){
+    body.innerHTML=`<div class="rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 p-4 text-xs font-bold text-emerald-800 dark:text-emerald-300">${escapeHtml(t("installAlready"))}</div>`;
+    return;
+  }
+  const dev=detectDevicePlatform();
+  const tabs=[["ios","iPhone / iPad"],["android","Android"],["pc","Windows / Mac"]];
+  const step=(n,txt)=>`<div class="flex items-start gap-2.5 rounded-xl bg-slate-50 dark:bg-white/5 p-3 text-xs"><span class="w-5 h-5 rounded-full bg-emerald-500 text-white font-black text-[11px] flex items-center justify-center shrink-0">${n}</span><span class="leading-relaxed font-semibold">${escapeHtml(txt)}</span></div>`;
+  let stepsHtml="";
+  if(installTab==="ios"){
+    stepsHtml=(dev.iosOther?`<div class="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 p-3 text-xs font-bold text-amber-900 dark:text-amber-200">${escapeHtml(t("installIosOther"))}</div>`:"")
+      +step(1,t("installIos1"))+step(2,t("installIos2"))+step(3,t("installIos3"));
+  }else if(installTab==="android"){
+    stepsHtml=step(1,t("installAnd1"))+step(2,t("installAnd2"))+step(3,t("installAnd3"));
+  }else{
+    stepsHtml=step(1,t("installPc1"))+step(2,t("installPc2"));
+  }
+  body.innerHTML=`
+    ${deferredPrompt?`<button id="installNativeNow" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-sm font-extrabold shadow-md shadow-emerald-500/25 cursor-pointer">${escapeHtml(t("installNativeBtn"))}</button>`:""}
+    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(t("installDetected",{d:dev.label}))}</div>
+    <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-white/5 p-1 rounded-xl text-xs font-extrabold">
+      ${tabs.map(([id,lbl])=>`<button type="button" data-itab="${id}" class="py-2 rounded-lg cursor-pointer transition ${installTab===id?"bg-white dark:bg-slate-900 shadow-xs text-emerald-600 dark:text-emerald-400":"text-slate-500 dark:text-slate-400"}">${lbl}</button>`).join("")}
+    </div>
+    <div class="space-y-2">${stepsHtml}</div>
+    <p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(t("installHttpsNote"))}</p>`;
+  body.querySelectorAll("[data-itab]").forEach(b=>b.onclick=()=>{installTab=b.dataset.itab;renderInstallModal();});
+  const nb=document.getElementById("installNativeNow");
+  if(nb)nb.onclick=async()=>{
+    if(!deferredPrompt)return;
+    deferredPrompt.prompt();
+    const ch=await deferredPrompt.userChoice.catch(()=>null);
+    deferredPrompt=null;
+    if(ch&&ch.outcome==="accepted")hideInstallUI();
+    closeModal("installModal");
   };
+}
+function hideInstallUI(){
+  const btn=document.getElementById("installBtn"),ban=document.getElementById("installBanner");
+  if(btn)btn.classList.add("hidden");
+  if(ban)ban.classList.add("hidden");
+}
+function updateInstallUI(){
+  const btn=document.getElementById("installBtn"),ban=document.getElementById("installBanner");
+  if(isStandalone()){hideInstallUI();return;}
+  if(btn)btn.classList.remove("hidden");
+  if(ban&&sessionStorage.getItem("fl_inst_hide")!=="1")ban.classList.remove("hidden");
+}
+async function openInstallModal(){
+  if(deferredPrompt){
+    try{
+      deferredPrompt.prompt();
+      const ch=await deferredPrompt.userChoice;
+      deferredPrompt=null;
+      if(ch&&ch.outcome==="accepted"){hideInstallUI();return;}
+    }catch(e){}
+  }
+  installTab=detectDevicePlatform().tab;
+  renderInstallModal();
+  openModal("installModal");
+}
+function generateAppleIcon(){
+  try{
+    const c=document.createElement("canvas");c.width=180;c.height=180;
+    const g=c.getContext("2d");if(!g)return;
+    const grd=g.createLinearGradient(0,0,180,180);grd.addColorStop(0,"#10b981");grd.addColorStop(1,"#0d9488");
+    g.fillStyle=grd;g.fillRect(0,0,180,180);
+    g.fillStyle="#ffffff";g.font="900 108px Inter,system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
+    g.fillText("F",90,96);
+    const link=document.getElementById("appleIcon");
+    if(link)link.setAttribute("href",c.toDataURL("image/png"));
+  }catch(e){}
+}
+function setupInstall(){
+  generateAppleIcon();
+  updateInstallUI();
+  window.addEventListener("beforeinstallprompt",(e)=>{e.preventDefault();deferredPrompt=e;updateInstallUI();});
+  window.addEventListener("appinstalled",()=>{deferredPrompt=null;hideInstallUI();});
+  const btn=document.getElementById("installBtn"),bBtn=document.getElementById("installBannerBtn"),bCls=document.getElementById("installBannerClose"),dBtn=document.getElementById("dataInstallBtn");
+  if(btn)btn.onclick=openInstallModal;
+  if(bBtn)bBtn.onclick=openInstallModal;
+  if(dBtn)dBtn.onclick=()=>{closeModal("dataModal");openInstallModal();};
+  if(bCls)bCls.onclick=()=>{sessionStorage.setItem("fl_inst_hide","1");const b=document.getElementById("installBanner");if(b)b.classList.add("hidden");};
   if("serviceWorker" in navigator&&!IS_LOCAL){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 }
 
@@ -3386,7 +3791,7 @@ async function handleStripeReturn(){
     try{
       const r=await fetch(`/api/license?session_id=${encodeURIComponent(sid)}&uid=${encodeURIComponent(uid)}`);
       const j=await r.json();
-      if(j&&j.ok){grantUnlock(j.token,j.exp,j.plan);toast("Pristup otključan ✓");}
+      if(j&&j.ok){grantUnlock(j.token,j.exp,j.plan);toast(t("accessUnlocked"));}
     }catch(e){}
     history.replaceState(null,"",location.pathname);
   }
@@ -3405,11 +3810,11 @@ function setupModals(){
   document.addEventListener("click",(e)=>{
     const c=e.target.closest("[data-close]");
     if(c){closeModal(c.dataset.close);return;}
-    if(e.target.classList&&e.target.classList.contains("modal-root")&&!e.target.classList.contains("hidden"))closeModal(e.target.id);
+    if(e.target.classList&&e.target.classList.contains("modal-root")&&!e.target.classList.contains("hidden")&&e.target.id!=="onboard")closeModal(e.target.id);
   });
   document.addEventListener("keydown",(e)=>{
     if(e.key==="Escape"){
-      document.querySelectorAll(".modal-root:not(.hidden)").forEach(m=>closeModal(m.id));
+      document.querySelectorAll(".modal-root:not(.hidden)").forEach(m=>{if(m.id!=="onboard")closeModal(m.id);});
       closeSideMenu();
     }
   });

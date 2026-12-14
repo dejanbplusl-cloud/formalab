@@ -20,10 +20,15 @@ Adresa: https://formalab3.vercel.app · Vercel projekat `formalab3` · GitHub `f
   - Prije ponude proizvoda (`offToFood()`), obavezno se provjerava da proizvod ima **kalorije** (`energy-kcal_100g` ili preračun iz kJ) i **sva tri makroa** (`proteins_100g`, `carbohydrates_100g`, `fat_100g`). Nepotpuni proizvodi se preskaču i prikazuje se njihov broj (`offSkipped`).
   - Jasne oznake izvora (`FormaLab baza`, `Moje namirnice`, `Zajednica`, `Open Food Facts`) u rezultatima pretrage, bazi i dnevniku, plus napomena o ODbL izvoru.
 - **Ostale funkcije**:
-  - Profil (`setupProfile()`) i početno podešavanje (`setupOnboard()`): izbor spola, dobi, visine, težine, aktivnosti, koraka i cilja (Održavanje, Deficit −300/−500/−750 ili prilagođeno polje, Suficit +250/+500 ili prilagođeno polje) uz živi proračun kalorija i makroa. Tekstovi za onboarding su u `UI24` (bs/de/en).
-  - Početna (kalorije, prsten, makroi, obroci, voda sa 33 ml/kg vs 1 ml/kcal + aktivnost + koraci + trening dana).
-  - Pametni unos slobodnim tekstom (`parseQuick()`), standardni unos sa jedinicama (`g`, `ml`, `komad S/M/L`), načinom pripreme i uljem, oznakom sirovo/pripremljeno.
-  - 37 recepata, „Plan za danas“ (uzima preostale kalorije i makroe), „Plan ishrane (7 dana)“, baza hrane, zahtjev za globalnu bazu, historija 7 dana, izvoz/uvoz JSON, postavke (BS/DE/EN, svijetla/tamna/sistemska tema, proširena baza), bočni meni, kružni `+` meni, PWA instalacija (`sw.js`, `manifest.json`).
+  - Profil (`setupProfile()`) i moderan start u 4 koraka (`renderOnboard()`, `setupOnboard()`):
+    - 1/4: izbor jezika (`Bosanski`, `Deutsch`, `English` uz `detectInitialLang()`), tema (svijetla/tamna), pregled pogodnosti (10 dana besplatno, offline, cloud).
+    - 2/4: spol, starost, visina, težina, aktivnost, koraci + živi BMR i TDEE proračun.
+    - 3/4: cilj (Održavanje, Deficit −300/−500/−750 ili prilagođeno polje, Suficit +250/+500 ili prilagođeno polje) uz živi pregled kalorija, makroa i preporučene vode.
+    - 4/4: isključivo prijava / registracija (e-mail, Google) ili **Nastavi kao gost (10 dana besplatno)** (uklonjen lokalni start bez naloga i `Preskoči`). Ako korisnik nema Firebase sesiju na produkciji, start se ponovo otvara na koraku 4/4. Tekstovi u `UI24`, `UI25`, `UI26` (bs/de/en).
+  - **Instalacija sa weba na svim uređajima**: `#installBtn` u zaglavlju, `#installBanner` u aplikaciji, te u bočnom meniju, „Sve kategorije“, „Podaci i historija“ i „Postavke“ (`setupInstall()`, `openInstallModal()`). Gdje je podržano (`beforeinstallprompt`) pokreće direktnu instalaciju; na iPhone/iPad Safariju, drugim mobilnim preglednicima i Desktop Safariju/Firefoxu otvara `#installModal` sa prepoznatim uređajem i tačnim uputama, plus dinamičkom PNG ikonom za iOS (`generateAppleIcon()`).
+  - Početna (moderan stakleni izgled `.glass-card`, kalorije, prsten, makroi, obroci, voda sa 33 ml/kg vs 1 ml/kcal + aktivnost + koraci + trening dana).
+  - Pametni unos slobodnim tekstom (`parseQuick()`, `stemWord()` za padeže i množinu), standardni unos sa jedinicama (`g`, `ml`, `komad S/M/L`), načinom pripreme i uljem, oznakom sirovo/pripremljeno.
+  - 37 recepata, „Plan za danas“ (uzima preostale kalorije i makroe), „Plan ishrane (7 dana)“, baza hrane, zahtjev za globalnu bazu, historija 7 dana, izvoz/uvoz JSON, postavke (BS/DE/EN, svijetla/tamna/sistemska tema, proširena baza), bočni meni, kružni `+` meni, PWA (`sw.js`, `manifest.json`).
 
 ## Podaci i `localStorage` ključevi
 Sačuvana je puna kompatibilnost sa postojećim ključevima:
@@ -37,13 +42,15 @@ Sačuvana je puna kompatibilnost sa postojećim ključevima:
 - Skeniranje barkoda kamerom (`BarcodeDetector`).
 - Tačan izgled na manjim ekranima i kompatibilnost sa starim `localStorage` unosima iz prethodne verzije.
 
-- **Prilagodba za telefon (bez lijevog-desnog skrolovanja)**:
-  - `html, body` sa `max-width:100%; overflow-x:clip`, `touch-action:manipulation`, `min-width:0` na grid/flex djeci i svim `input`/`select` poljima.
-  - Zbijeno zaglavlje (`headerDateLabel()` prikazuje `DD.MM.` u tekućoj godini, `#todayBtn` se sakriva kad je već izabran „Danas“, `<input type="date">` ograničen sa `overflow-hidden`).
-  - Kartica Voda (`grid-cols-2 sm:grid-cols-4`, prelom u redu za ručni unos), polje za količinu (`flex-wrap`), 3-kolonske forme (`grid-cols-1 min-[360px]:grid-cols-3`), modali (`max-height:92dvh`, `overflow-x:hidden`) i automatsko sakrivanje `+` dugmeta kad je otvorena tastatura (`body.kbd`).
+- **Prilagodba za telefon (preglednost i ergonomija, bez lijevog-desnog skrolovanja)**:
+  - `html, body` sa `max-width:100%; overflow-x:clip`, `touch-action:manipulation`, `scroll-margin-top:76px` na sekcijama i `#pickerSelected`, `min-width:0` na grid/flex djeci i svim `input`/`select` poljima.
+  - Jednoredno zbijeno zaglavlje (`h-14 sm:h-16`, kompaktno `#installBtn` s ikonom na uskim ekranima, `headerDateLabel()` prikazuje `DD.MM.` u tekućoj godini, `#todayBtn` se sakriva kad je već izabran „Danas“).
+  - Početni pregled (`#pregled`): Kalorije pune širine + 3 makroa (`P`, `UH`, `M`) u jednom redu (`grid-cols-3`) na telefonu, pa je cijeli dnevni pregled vidljiv na prvom ekranu bez skrolovanja.
+  - Pretraga hrane: Open Food Facts dugme i Skeniraj dugme stoje jedno uz drugo ispod polja pretrage; veće dodirne površine (`min-h-[54px]` za stavke baze, `32px` dugmad za brisanje, `54px` visina donje navigacije uz praćenje aktivne sekcije `setBottomNavActive()`).
+  - Kartica Voda (`grid-cols-2 sm:grid-cols-4`, prelom u redu za ručni unos), polje za količinu (`flex-wrap`), 3-kolonske forme (`grid-cols-1 min-[360px]:grid-cols-3`), modali (`max-height:92dvh`, `-webkit-overflow-scrolling:touch`, ručka na vrhu na mobitelu) i automatsko sakrivanje `+` dugmeta kad je otvorena tastatura (`body.kbd`).
 
 ## Otvoreno / sljedeći koraci (Vercel + GitHub opcija A)
 1. Commit `index.html` i `HANDOVER.md` na granu `main` u repozitoriju `dejanbplusl-cloud/formalab` → Vercel automatski objavljuje na `https://formalab3.vercel.app`.
 2. Provjeriti na Vercelu jesu li postavljene varijable `STRIPE_SECRET_KEY` i `LICENSE_SECRET` (pa Redeploy).
 3. Provjeriti u Firebase konzoli jesu li objavljena `firestore.rules` pravila i autorizovane domene (`formalab3.vercel.app`).
-4. Testirati na telefonu: da nema pomjeranja lijevo-desno, registraciju, 10-dnevni banner/zaključavanje, izbor deficita/suficita, plan treninga i Open Food Facts pretragu na dugme.
+4. Testirati na telefonu: start 1/4–4/4 (izbor jezika → podaci → cilj → obavezno gost 10 dana ili račun), dugme „Instaliraj“ na iPhoneu i Androidu, odsustvo lijevog-desnog pomjeranja, izbor deficita/suficita, plan treninga i Open Food Facts pretragu na dugme.
