@@ -4881,7 +4881,11 @@ function offToFood(p){
   const code=String((p&&p.code)||"").replace(/\D/g,"");
   if(!name||!code||!Number.isFinite(kcal)||kcal<0||kcal>950)return null;
   const g=(k)=>{const x=val(k);return Number.isFinite(x)&&x>=0?Math.min(100,r1(x)):0;};
-  const brand=String(p.brands||"").split(",")[0].trim();
+  /* Brend je tekst ("Ferrero, Nutella") ili lista oznaka (["xx:nutella"]), zavisno od servisa */
+  let brand=Array.isArray(p.brands)?String(p.brands[0]||""):String(p.brands||"").split(",")[0];
+  brand=brand.replace(/^[a-z]{2,3}:/,"").replace(/-/g," ").trim();
+  if(brand)brand=brand.charAt(0).toUpperCase()+brand.slice(1);
+  if(brand&&name.toLowerCase().includes(brand.toLowerCase()))brand="";
   const f={id:"o"+code,name:(brand?name+" ("+brand+")":name).slice(0,80),category:"Gotova jela i ostalo",caloriesPer100g:Math.round(kcal),proteinPer100g:g("proteins_100g"),carbsPer100g:g("carbohydrates_100g"),fatPer100g:g("fat_100g"),barcode:code};
   const sq=Number(p.serving_quantity);
   if(sq>=1&&sq<=2000){f.unitLabel="1 porcija";f.gramsPerUnit=Math.round(sq);}
@@ -4925,10 +4929,15 @@ async function offSearch(){
   if(q.length<2){offMsg("offEmpty");return;}
   if(/^\d{8,14}$/.test(q)){offLookup(q);return;}
   offMsg("offWait");
-  try{
-    const j=await offFetch(`${OFF_API}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&fields=${OFF_FIELDS}`);
-    offRender(((j&&j.products)||[]).map(p=>offToFood(p)).filter(Boolean).slice(0,12));
-  }catch(e){offMsg("offErr");}
+  const tail=`&page_size=30&fields=${OFF_FIELDS}`;
+  let list=null;
+  /* Prvo noviji servis za pretragu (vraća "hits"); ako ne odgovori, stari (vraća "products") */
+  try{const j=await offFetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}${tail}`);if(j&&Array.isArray(j.hits))list=j.hits;}catch(e){}
+  if(!list){
+    try{const j=await offFetch(`${OFF_API}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1${tail}`);if(j&&Array.isArray(j.products))list=j.products;}catch(e){}
+  }
+  if(!list){offMsg("offErr");return;}
+  offRender(list.map(p=>offToFood(p)).filter(Boolean).slice(0,12));
 }
 /* Skeniranje kamerom: slika se obrađuje na uređaju, šalje se samo broj barkoda */
 async function offScan(){
